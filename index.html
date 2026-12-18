@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sidearm">
 <title>Sidearm</title>
+<link rel="apple-touch-icon" href="assets/icon/icon-180.png">
+<link rel="icon" href="assets/icon/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="A first-person camera shooting game with a loadout home screen: pick from eight handguns shown in real photos, each with its own recorded gunshot, then fight a match where realistic 3D hands hold the pistol over the live camera view. Health bars drain until someone drops; the screen floods red when you lose. Levels, XP, gun mastery, lifetime stats and match history, like a mobile shooter or laser tag career mode.">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -156,6 +161,28 @@ details{margin-top:22px;color:var(--dim);font-size:14px}details a{color:#9fd3ff}
 </style>
 <div id="sum" class="hide"><div class="card" id="sumC"></div></div>
 
+<!-- ================= SPLASH: the red dot ignites, flares out, a shot flashes, SIDEARM lands, then it zooms into the dot ================= -->
+<style>
+#splash{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;display:grid;place-items:center;animation:sZoom 3.1s cubic-bezier(.6,0,.9,.4) forwards}
+#splash>*{position:absolute;left:50%;top:50%;pointer-events:none}
+#splash .sg{width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,36,20,.85) 0,rgba(212,18,10,.5) 7%,rgba(110,8,5,.35) 24%,rgba(42,3,2,.14) 40%,transparent 55%);animation:sGlow 3.1s ease-out forwards}
+#splash .sh{width:120vmax;height:4px;margin:-2px 0 0 -60vmax;background:linear-gradient(90deg,transparent,rgba(255,42,22,.8) 42%,#ffd6cc 50%,rgba(255,42,22,.8) 58%,transparent);filter:blur(.6px);animation:sH 3.1s ease-out forwards}
+#splash .sv{width:4px;height:120vmax;margin:-60vmax 0 0 -2px;background:linear-gradient(180deg,transparent,rgba(255,42,22,.8) 42%,#ffd6cc 50%,rgba(255,42,22,.8) 58%,transparent);filter:blur(.6px);animation:sV 3.1s ease-out forwards}
+#splash .sc{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;box-shadow:0 0 14px 6px #fff4f0,0 0 40px 18px rgba(255,90,60,.85),0 0 90px 40px rgba(255,30,12,.45);animation:sCore 3.1s ease-out forwards}
+#splash .sf{inset:0;left:0;top:0;background:#fff;opacity:0;animation:sFlash 3.1s linear forwards}
+#splash h1{margin:0;top:calc(50% + 18vmin);left:0;right:0;text-align:center;font:700 clamp(40px,12vmin,110px)/1 Rajdhani,system-ui,sans-serif;color:#fff;letter-spacing:.18em;text-indent:.18em;text-shadow:0 0 18px rgba(255,40,20,.9),0 0 46px rgba(255,20,8,.6);opacity:0;animation:sTitle 3.1s cubic-bezier(.2,.9,.2,1) forwards}
+#splash small{top:auto;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:500 13px Rajdhani,system-ui,sans-serif;color:rgba(255,255,255,.4)}
+@keyframes sZoom{0%,46%{transform:none}47%{transform:translate(6px,-5px)}49%{transform:translate(-5px,4px)}51%{transform:translate(3px,-2px)}53%,84%{transform:none;opacity:1}100%{transform:scale(4);opacity:0}}
+@keyframes sGlow{0%{opacity:0;transform:scale(.2)}14%{opacity:.35;transform:scale(.35)}40%{opacity:.95;transform:scale(1)}48%{opacity:1;transform:scale(1.12)}70%,100%{opacity:.8;transform:scale(1)}}
+@keyframes sH{0%,16%{transform:scaleX(0);opacity:0}40%{transform:scaleX(1);opacity:1}48%{transform:scaleX(1.25);opacity:1}62%,100%{transform:scaleX(1);opacity:.9}}
+@keyframes sV{0%,22%{transform:scaleY(0);opacity:0}44%{transform:scaleY(1);opacity:1}48%{transform:scaleY(1.25);opacity:1}62%,100%{transform:scaleY(1);opacity:.9}}
+@keyframes sCore{0%{transform:scale(0);opacity:0}8%{transform:scale(.25);opacity:1}38%{transform:scale(1)}46%{transform:scale(2.6)}54%,100%{transform:scale(1)}}
+@keyframes sFlash{0%,45%{opacity:0}47%{opacity:.85}56%,100%{opacity:0}}
+@keyframes sTitle{0%,50%{opacity:0;transform:scale(1.7);letter-spacing:.7em}62%{opacity:1;transform:scale(1);letter-spacing:.18em}100%{opacity:1}}
+#splash.out{animation:sOut .35s ease-in forwards}#splash.out>*{animation-play-state:paused}
+@keyframes sOut{to{opacity:0;transform:scale(1.6)}}
+</style>
+<div id="splash"><div class="sg"></div><div class="sh"></div><div class="sv"></div><div class="sc"></div><div class="sf"></div><h1>SIDEARM</h1><small>Tap to skip</small></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -244,6 +271,13 @@ function render(){lvl();hero();pane()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;pane()});
 $('credits').innerHTML=`<p>3D hands and pistol: “FPS pistol animations” by <a href="https://sketchfab.com/3d-models/fps-pistol-animations-0d7a343dcb6f401197a73c91aee93f6d">Cransh</a> (hands “FP Arms” by bumstrum, pistol by raimeiyonke), <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, textures resized.</p><p>Gunshots, reloads and casings: <a href="https://bigsoundbank.com">BigSoundBank.com</a> by Joseph Sardin, CC0, trimmed.</p><p>Gun photos from Wikimedia Commons:</p><ul>${GUNS.map(g=>{const c=CRED[g.id];return`<li>${esc(g.name)}: <a href="${c[3]}">${esc(c[0])}</a>${c[2]?' by '+esc(c[2]):''}, ${esc(c[1])}</li>`}).join('')}</ul>`;
 render();
+
+// ---- splash: plays on every launch, tap to skip ----
+function splashGo(){const sp=$('splash');if(!sp)return;let done=false;const kill=()=>{if(done)return;done=true;sp.remove()};
+ sp.addEventListener('animationend',e=>{if(e.target===sp)kill()});sp.addEventListener('pointerdown',()=>{if(!sp.classList.contains('out')){sp.classList.add('out');setTimeout(kill,360)}});setTimeout(kill,4000)}
+splashGo();
+if(PREVIEW)document.querySelector('#top h1').onclick=()=>{if($('splash'))return;const t=document.createElement('template');t.innerHTML=SPLASH;document.body.append(t.content);splashGo()}; // preview only: tap the title to replay the intro
+const SPLASH=$('splash').outerHTML;
 
 // ================= MATCH =================
 const cv=$('scene'),cx=cv.getContext('2d'),vid=$('cam'),world=$('world');
