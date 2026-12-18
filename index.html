@@ -217,6 +217,8 @@ details{margin-top:22px;color:var(--dim);font-size:14px}details a{color:#9fd3ff}
 #sum .xpl{margin-top:14px;font-size:15px;color:#cfd3d9}#sum .xpl div{display:flex;justify-content:space-between;padding:3px 0}
 #sum .xpl div:last-child{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;color:var(--ink);font-size:18px}
 #sum .play{width:100%;margin-top:16px}
+#sum .kc{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;margin-top:14px;padding:12px;border-radius:12px;background:#121417;border:1px solid var(--line)}#sum .kc svg{width:90px;height:198px}
+#sum .kc b{font-size:18px}#sum .kc small{display:block;color:var(--dim);font-size:13px;margin-bottom:6px}#sum .kz div{display:flex;justify-content:space-between;font-size:14px;padding:2px 0;border-bottom:1px solid #23262c}#sum .kf{margin-top:8px;color:#ffd08a;font-size:14px}
 #sum .rec{margin-top:12px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(255,179,71,.18),transparent);border:1px solid rgba(255,179,71,.5);color:#ffd08a;font-size:15px}
 #sum .medals{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#sum .medals span{padding:4px 10px;border-radius:14px;background:#2a2218;border:1px solid #6b5326;color:#ffd08a;font-size:14px}
 #duelS{position:fixed;inset:0;z-index:30;background:rgba(8,9,11,.85);display:grid;place-items:center;padding:16px;overflow-y:auto}
@@ -522,7 +524,7 @@ function pane(){
  }else if(tab==='stats'){
   const t=(v,l)=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`,mins=Math.round(st.time/60);
   const fav=Object.entries(D.gun).sort((a,b)=>b[1].matches-a[1].matches)[0];
-  $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample career</div>':'')+`<button id="accGo" class="accGo"><span><small>Analytics</small><b>Shot accuracy by weapon</b></span><span class="accPct">${acc}%</span><span aria-hidden="true">›</span></button><div id="statsT">${t(st.matches,'Matches')}${t(st.wins+'–'+st.losses,'Wins – losses')}${t(st.kills,'Kills')}${t(st.deaths,'Deaths')}${t((st.kills/Math.max(1,st.deaths)).toFixed(2),'K/D')}${t(st.shots,'Bullets fired')}${t(st.hits,'Hits')}${t(acc+'%','Accuracy')}${t(st.heads,'Headshots')}${t((st.hits?Math.round(st.heads/st.hits*100):0)+'%','Headshot rate')}${t(st.reloads,'Reloads')}${t(st.dealt,'Damage dealt')}${t(st.taken,'Damage taken')}${t(st.best,'Best win streak')}${t(mins+' min','Time in matches')}${t(fav?esc(G(fav[0]).name):'—','Favorite gun')}${t(st.duels,'Duels')}${t(st.duelWins,'Duel wins')}${t(st.medals,'Medals earned')}${t(st.nades||0,'Grenades thrown')}${t(D.streakDays||0,'Day streak')}</div>
+  $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample career</div>':'')+`<button id="accGo" class="accGo"><span><small>Analytics</small><b>Shot accuracy by weapon</b></span><span class="accPct">${acc}%</span><span aria-hidden="true">›</span></button><div id="statsT">${t(st.matches,'Matches')}${t(st.wins+'–'+st.losses,'Wins – losses')}${t(st.kills,'Kills')}${t(st.deaths,'Deaths')}${t((st.kills/Math.max(1,st.deaths)).toFixed(2),'K/D')}${t(st.shots,'Bullets fired')}${t(st.hits,'Hits')}${t(acc+'%','Accuracy')}${t(st.heads,'Headshots')}${t((st.hits?Math.round(st.heads/st.hits*100):0)+'%','Headshot rate')}${t(st.reloads,'Reloads')}${t(st.dealt,'Damage dealt')}${t(st.taken,'Damage taken')}${t(st.best,'Best win streak')}${t(mins+' min','Time in matches')}${t(fav?esc(G(fav[0]).name):'—','Favorite gun')}${t(st.duels,'Duels')}${t(st.duelWins,'Duel wins')}${t(st.medals,'Medals earned')}${t(st.nades||0,'Grenades thrown')}${t(st.cars||0,'Car hits')}${t(D.streakDays||0,'Day streak')}</div>
   <h3 style="margin:6px 0 10px;font-size:15px;letter-spacing:.1em;color:var(--xp)">PERSONAL RECORDS</h3><div id="statsT" class="recs">${REC.map(([k,l,f])=>t(D.rec[k]!=null?f(D.rec[k]):'—',l)).join('')}</div>
   <table class="stack"><thead><tr><th>Gun</th><th>Matches</th><th>Kills</th><th>Shots</th><th>Accuracy</th><th>Headshots</th><th>Mastery</th></tr></thead><tbody>${GUNS.filter(g=>D.gun[g.id]).map(g=>{const m=D.gun[g.id];return`<tr><td>${esc(g.name)}</td><td>${m.matches}</td><td>${m.kills}</td><td>${m.shots}</td><td>${m.shots?Math.round(m.hits/m.shots*100):0}%</td><td>${m.heads}</td><td>${rank(m.xp).name}</td></tr>`}).join('')||'<tr><td colspan="7">No matches yet</td></tr>'}</tbody></table>`;
  }else{
@@ -613,7 +615,7 @@ const SPLASH=$('splash').outerHTML;
 
 // ================= MATCH =================
 const cv=$('scene'),cx=cv.getContext('2d'),vid=$('cam'),world=$('world');
-let M=null,ads=false,reloading=false,camOn=false,pose=null,people=[],onT=null,dummy=null,dummyHit=0,lastShot=0,raf=0,botT=0;
+let carDet=null,cars=[],carT=0,M=null,ads=false,reloading=false,camOn=false,pose=null,people=[],onT=null,dummy=null,dummyHit=0,lastShot=0,raf=0,botT=0;
 const VM=()=>window.VM;
 const note=t=>$('note').textContent=t;window.gameNote=note;
 function size(){const r=devicePixelRatio>1?1.5:1;cv.width=innerWidth*r;cv.height=innerHeight*r}
@@ -638,7 +640,7 @@ function drawRange(t){
  R(arms,x-w*.58,y+h*.22,w*.18,h*.36,w*.09);R(arms,x+w*.4,y+h*.22,w*.18,h*.36,w*.09);
  R(torso,x-w*.42,y+h*.2,w*.84,h*.42,w*.16);neck.rect(x-w*.07,y+h*.17,w*.14,h*.05);head.arc(x,y+h*.1,w*.2,0,7);
  cx.fillStyle=dark;cx.fill(legs);cx.fill(arms);cx.fill(neck);cx.fillStyle=body;cx.fill(torso);cx.fill(head);
- const all=P();for(const p of[legs,arms,torso,neck])all.addPath(p);dummy={head,body:all,c:{x,y:y+h*.42}};
+ const all=P();for(const p of[legs,arms,torso,neck])all.addPath(p);dummy={head,body:all,neck,torso,arms,legs,split:y+h*.41,c:{x,y:y+h*.42}};
 }
 
 // ---- body tracker: Google MediaPipe pose, every frame, shapes built from the skeleton ----
@@ -649,6 +651,7 @@ async function startPose(){
  const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:4,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45});
  try{pose=await V.PoseLandmarker.createFromOptions(fs,opts('GPU'))}catch(e){pose=await V.PoseLandmarker.createFromOptions(fs,opts('CPU'))}
  note('Body tracker on');
+ try{carDet=await V.ObjectDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',delegate:'GPU'},runningMode:'VIDEO',scoreThreshold:.45,categoryAllowlist:['car','truck','bus','motorcycle']})}catch(e){}
 }
 let lastVT=-1;
 function track(){
@@ -657,6 +660,7 @@ function track(){
  const vw=vid.videoWidth,vh=vid.videoHeight;
  people=(r.landmarks||[]).map(lm=>lm.map(p=>({x:p.x*vw,y:p.y*vh,v:p.visibility??1})));
  onT=hitTest(vw/2,vh/2);
+ if(carDet&&performance.now()-carT>250){carT=performance.now();try{cars=(carDet.detectForVideo(vid,performance.now()).detections||[]).map(d=>d.boundingBox)}catch(e){}}
 }
 const d2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function segDist(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1;let t=((p.x-a.x)*dx+(p.y-a.y)*dy)/l;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
@@ -669,24 +673,27 @@ function hitTest(x,y){
   // head: centred between the ears (or on the nose), sized from the ears and shoulders
   const ears=ok(L[7])&&ok(L[8]),hc=ears?{x:(L[7].x+L[8].x)/2,y:(L[7].y+L[8].y)/2}:L[0];
   const hr=Math.max(ears?d2(L[7],L[8])*.62:0,sw*.3);
-  if(hc&&d2(p,hc)<hr)return{head:true};
+  if(hc&&d2(p,hc)<hr)return{head:true,zone:'head'};
   // torso: shoulders to hips, widened a little; if hips are out of frame, extend down
   let lh=L[23],rh=L[24];
   if(!ok(lh)||!ok(rh)){const dn=sw*1.35;lh={x:ls.x,y:ls.y+dn};rh={x:rs.x,y:rs.y+dn}}
   const c={x:(ls.x+rs.x+lh.x+rh.x)/4,y:(ls.y+rs.y+lh.y+rh.y)/4},grow=q=>({x:c.x+(q.x-c.x)*1.12,y:c.y+(q.y-c.y)*1.08});
-  if(inPoly(p,[ls,rs,rh,lh].map(grow)))return{head:false};
-  if(segDist(p,mid,hc||mid)<sw*.16)return{head:false}; // neck
+  if(inPoly(p,[ls,rs,rh,lh].map(grow)))return{head:false,zone:p.y<(mid.y+(lh.y+rh.y)/2)/2?'chest':'stomach'};
+  if(segDist(p,mid,hc||mid)<sw*.16)return{head:false,zone:'neck'};
   const limb=(a,b,r)=>ok(L[a])&&ok(L[b])&&segDist(p,L[a],L[b])<r;
-  if(limb(11,13,sw*.13)||limb(13,15,sw*.11)||limb(12,14,sw*.13)||limb(14,16,sw*.11))return{head:false};
-  if(limb(23,25,sw*.2)||limb(25,27,sw*.16)||limb(24,26,sw*.2)||limb(26,28,sw*.16))return{head:false};
+  if(limb(11,13,sw*.13)||limb(13,15,sw*.11)||limb(12,14,sw*.13)||limb(14,16,sw*.11))return{head:false,zone:'arm'};
+  if(limb(23,25,sw*.2)||limb(25,27,sw*.16)||limb(24,26,sw*.2)||limb(26,28,sw*.16))return{head:false,zone:'leg'};
  }
  return null}
 function targetAtCenter(){
  if(camOn)return onT;
  if(!dummy)return null;
  const px=cv.width/2,py=cv.height/2;
- if(cx.isPointInPath(dummy.head,px,py))return{head:true};
- if(cx.isPointInPath(dummy.body,px,py))return{head:false};
+ if(cx.isPointInPath(dummy.head,px,py))return{head:true,zone:'head'};
+ if(cx.isPointInPath(dummy.neck,px,py))return{head:false,zone:'neck'};
+ if(cx.isPointInPath(dummy.torso,px,py))return{head:false,zone:py<dummy.split?'chest':'stomach'};
+ if(cx.isPointInPath(dummy.arms,px,py))return{head:false,zone:'arm'};
+ if(cx.isPointInPath(dummy.legs,px,py))return{head:false,zone:'leg'};
  return null}
 
 
@@ -731,10 +738,24 @@ function mhud(){
  $('mstats').textContent=`Hits ${M.hits}/${M.shots} · ${M.shots?Math.round(M.hits/M.shots*100):0}% · Headshots ${M.heads}`}
 
 const HPMAX=300,DUEL_HP=200;
+// ---- body zones: where a hit lands sets its damage; the end report shows every hit on a body outline ----
+const ZN={head:'Head',neck:'Neck',chest:'Chest',stomach:'Stomach',arm:'Arm',leg:'Leg',blast:'Blast'};
+function zoneDmg(g,z){return z==='head'?g.head:Math.round(g.body*({neck:1.6,chest:1,stomach:.85,arm:.45,leg:.55}[z]??1))}
+const ZPOS={head:[50,22,9],neck:[50,40,3],chest:[50,64,14],stomach:[50,98,12],arm:[[24,84,9],[76,84,9]],leg:[[42,160,9],[58,160,9]],blast:[50,90,26]};
+function killcam(log,title,sub){
+ if(!log.length)return'';let seed=log.length*7;const r=()=>(seed=seed*16807%2147483647)/2147483647-.5;
+ const dots=log.map((h,i)=>{let z=ZPOS[h.zone]||ZPOS.chest;if(Array.isArray(z[0]))z=z[r()>0?1:0];const x=z[0]+r()*z[2]*1.4,y=z[1]+r()*z[2]*1.4,last=i===log.length-1;
+  return`<circle cx="${x}" cy="${y}" r="${last?5:3.6}" fill="${h.zone==='head'?'#ff3b30':h.zone==='blast'?'#ffb347':'#fff'}" stroke="#000" stroke-width="1"/>${last?`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#ffb347" stroke-width="2"/>`:''}`}).join('');
+ const by={};for(const h of log){const b=by[h.zone]||(by[h.zone]={n:0,d:0});b.n++;b.d+=h.dmg}
+ const fin=log[log.length-1];
+ return`<div class="kc"><svg viewBox="0 0 100 220" aria-label="Hit map"><path d="M50 8a14 14 0 1 1 0 28a14 14 0 1 1 0-28M44 36h12v8h12q8 0 10 8l8 58q1 6-5 6t-6-6l-6-40v60l6 86q0 6-7 6t-7-6l-7-70l-7 70q0 6-7 6t-7-6l6-86v-60l-6 40q-1 6-6 6t-5-6l8-58q2-8 10-8h12z" fill="#2a2e35" stroke="#4b5058"/>${dots}</svg>
+ <div><b>${esc(title)}</b><small>${esc(sub)}</small><div class="kz">${Object.entries(by).sort((a,b)=>b[1].d-a[1].d).map(([z,b])=>`<div><span>${ZN[z]}</span><span>${b.n} hit${b.n>1?'s':''} · ${b.d} dmg</span></div>`).join('')}</div>
+ <div class="kf">Finishing shot: ${ZN[fin.zone]}${fin.gun?' · '+esc(fin.gun):''} · ${fin.dmg} dmg</div></div></div>`}
+
 function startMatch(mode='bot'){
  audio();loadSfx();
  const g=G(D.equip),duelM=mode==='duel',HP=duelM?DUEL_HP:HPMAX;
- M={mode,max:HP,emax:duelM?DUEL_HP:100,medals:[],headRun:0,bestStreak:0,lastHitT:0,gun:g.id,live:!duelM,hp:HP,ehp:duelM?DUEL_HP:100,mag:g.mag,res:g.mag*4,shots:0,hits:0,heads:0,reloads:0,dealt:0,taken:0,t0:Date.now()};
+ M={hitLog:[],gotLog:[],carHits:0,mode,max:HP,emax:duelM?DUEL_HP:100,medals:[],headRun:0,bestStreak:0,lastHitT:0,gun:g.id,live:!duelM,hp:HP,ehp:duelM?DUEL_HP:100,mag:g.mag,res:g.mag*4,shots:0,hits:0,heads:0,reloads:0,dealt:0,taken:0,t0:Date.now()};
  $('home').classList.add('hide');$('sum').classList.add('hide');$('match').classList.remove('hide');$('end').getAnimations().forEach(a=>a.cancel());$('end').className='';$('end').style.opacity=0;
  $('foeName').textContent=duelM?(duel?.foe?.name||'Opponent'):'Target';nadeBusy=0;$('fx').innerHTML='';VM()?.finish(D.finish[g.id]||'Standard');botT=0;reloading=false;M.streak=0;$('feed').innerHTML='';$('streak').classList.remove('on');$('timer').textContent='0:00';if(ads)aim();VM()?.active(true);VM()?.lock(false);mhud();
  nadeInit();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
@@ -748,17 +769,19 @@ function fire(){
  if(!M.mag)VM()?.lock(true);
  try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}
  if(camOn)track();
- const hit=targetAtCenter();if(!hit&&M.live){if(M.streak>=3)feed('Streak ended at '+M.streak,'info');M.streak=0;streakShow()}scored(hit,g);mhud();
+ const hit=targetAtCenter();
+ if(!hit&&camOn&&cars.length){const cx_=(vid.videoWidth||0)/2,cy_=(vid.videoHeight||0)/2;if(cars.some(b=>cx_>b.originX&&cx_<b.originX+b.width&&cy_>b.originY&&cy_<b.originY+b.height)){M.carHits++;const hm=$('hm');hm.classList.remove('head');hm.style.filter='hue-rotate(180deg) saturate(3)';hm.animate([{opacity:1,transform:'scale(1.2)'},{opacity:0,transform:'scale(1)'}],{duration:300}).onfinish=()=>hm.style.filter='';blip(2600,.05,.12,'triangle');setTimeout(()=>blip(3400,.08,.08,'sine'),20);feed('Car hit','info')}}
+ if(!hit&&M.live){if(M.streak>=3)feed('Streak ended at '+M.streak,'info');M.streak=0;streakShow()}scored(hit,g);mhud();
  if(!M.mag&&M.res)setTimeout(reload,350)}
 function scored(hit,g){
- if(!hit||!M.live)return;const dm=hit.head?g.head:g.body,now=performance.now();M.hits++;
+ if(!hit||!M.live)return;const zone=hit.zone||(hit.head?'head':'chest'),dm=zoneDmg(g,zone),now=performance.now();M.hitLog.push({zone,dmg:dm,gun:g.name});M.hits++;
  if(M.hits===1&&Date.now()-M.t0<3000)medal('Quick Draw');
  if(!g.auto&&M.lastHitT&&now-M.lastHitT<650&&now-(M.dtT||0)>1500){medal('Double Tap');M.dtT=now}M.lastHitT=now;
  M.headRun=hit.head?M.headRun+1:0;if(M.headRun&&M.headRun%3===0)medal('Headshot Streak');
- if(M.mode==='duel')duelSend('hit',{dmg:dm,head:hit.head});if(hit.head)M.heads++;M.dealt+=Math.min(dm,Math.max(0,M.ehp));M.ehp-=dm;dummyHit=performance.now();
+ if(M.mode==='duel')duelSend('hit',{dmg:dm,head:hit.head,zone,gun:g.name});if(hit.head)M.heads++;M.dealt+=Math.min(dm,Math.max(0,M.ehp));M.ehp-=dm;dummyHit=performance.now();
  const hm=$('hm');hm.classList.toggle('head',hit.head);hm.animate([{opacity:1,transform:'scale(1.35)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1)'}],{duration:320});
  const n=$('dmg');n.textContent=(hit.head?'Headshot ':'')+dm;n.style.color=hit.head?'#ff6b60':'#fff';n.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,-26px)'}],{duration:600});
- setTimeout(()=>blip(hit.head?1900:1500,.07,.18),30);M.streak=(M.streak||0)+1;M.bestStreak=Math.max(M.bestStreak,M.streak);if(M.streak===5)medal('On Fire');if(M.streak===10)medal('Unstoppable');if(M.streak===20)medal('Godlike');streakShow();feed(hit.head?'HEADSHOT  '+dm:'Hit  '+dm,hit.head?'head':'good');mhud();
+ setTimeout(()=>blip(hit.head?1900:1500,.07,.18),30);M.streak=(M.streak||0)+1;M.bestStreak=Math.max(M.bestStreak,M.streak);if(M.streak===5)medal('On Fire');if(M.streak===10)medal('Unstoppable');if(M.streak===20)medal('Godlike');streakShow();feed(hit.head?'HEADSHOT  '+dm:ZN[zone]+'  '+dm,hit.head?'head':'good');mhud();
  if(M.mode==='duel'){M.ehp=Math.max(0,M.ehp);mhud();return}
  if(M.ehp<=0){feed('Target down','gold');end(true)}}
 // The model's own reloads, sped up or slowed down per gun; sounds land when the mag and slide move.
@@ -788,7 +811,7 @@ function finish(win){
  const x={hits:M.hits,heads:M.heads,win:+win,shots:M.shots,acc:Math.round(acc*100),reloads:M.reloads,taken:M.taken,dealt:M.dealt,dur,bestStreak:M.bestStreak,medals:M.medals.length,type:g.type,fun:!!g.fun};
  applyDaily(x,xpl);const newRec=records(x);
  const gained=xpl.reduce((a,r)=>a+r[1],0);D.xp+=gained;
- D.st.nades=(D.st.nades||0)+M.thrown;D.st.medals+=M.medals.length;for(const n of M.medals)D.medals[n]=(D.medals[n]||0)+1;if(M.mode==='duel'){D.st.duels++;D.st.duelWins+=win}
+ D.st.nades=(D.st.nades||0)+M.thrown;D.st.cars=(D.st.cars||0)+M.carHits;D.st.medals+=M.medals.length;for(const n of M.medals)D.medals[n]=(D.medals[n]||0)+1;if(M.mode==='duel'){D.st.duels++;D.st.duelWins+=win}
  const st=D.st;st.matches++;win?st.wins++:st.losses++;st.kills+=win;st.deaths+=1-win;st.shots+=M.shots;st.hits+=M.hits;st.heads+=M.heads;st.reloads+=M.reloads;st.dealt+=M.dealt;st.taken+=M.taken;st.time+=dur;st.streak=win?st.streak+1:0;st.best=Math.max(st.best,st.streak);
  const m=D.gun[g.id]||(D.gun[g.id]={xp:0,shots:0,hits:0,heads:0,kills:0,matches:0});const r0=rank(m.xp).name;m.xp+=gained;m.shots+=M.shots;m.hits+=M.hits;m.heads+=M.heads;m.kills+=win;m.matches++;
  D.hist.unshift({t:Date.now(),gun:g.id,win:+win,hits:M.hits,shots:M.shots,heads:M.heads,xp:gained,dealt:M.dealt,taken:M.taken,dur,reloads:M.reloads});D.hist=D.hist.slice(0,3000);
@@ -799,6 +822,7 @@ function finish(win){
  <div class="xpl">${xpl.map(r=>`<div><span>${r[0]}</span><span>+${r[1]} XP</span></div>`).join('')}<div><span>Total</span><span>+${gained} XP</span></div></div>
  <div class="mast"><span>Level ${after.L}${after.L>before.L?' · up from '+before.L:''}</span><span>${after.into} / ${after.next} XP</span></div><div class="meter"><i style="width:${after.into/after.next*100}%"></i></div>
  ${M.medals.length?`<div class="medals">${M.medals.map(n=>`<span>${n}</span>`).join('')}</div>`:''}
+ ${win&&M.hitLog.length?killcam(M.hitLog,M.mode==='duel'?'You took down '+(duel?.foe?.name||'your opponent'):'Target down',M.hitLog.length+' hits landed'):''}${!win&&M.gotLog.length?killcam(M.gotLog,'Taken down by '+(duel?.foe?.name||'your opponent'),M.gotLog.length+' hits on you'):''}
  ${newRec.length?`<div class="rec">NEW RECORD · ${newRec.map(esc).join(' · ')}</div>`:''}
  ${M.mode==='duel'&&duel?'<button class="play" id="rematch">Rematch</button><button class="ghost wide" id="cont">Back to HQ</button>':'<button class="play" id="cont">Back to HQ</button>'}`;
  const wasDuel=M.mode==='duel';home();$('sum').classList.remove('hide');$('cont').onclick=()=>{$('sum').classList.add('hide');if(wasDuel)leaveDuel()};
@@ -842,10 +866,10 @@ function go3(){ // countdown, then fight
   else{c.textContent='FIGHT';blip(1200,.25,.25,'sine');c.animate([{opacity:1,transform:'scale(1.2)'},{opacity:0,transform:'scale(1)'}],{duration:900});M.live=true;M.t0=Date.now()}};tick()}
 function tryRematch(){if(duel&&duel.me&&duel.them){duel.me=duel.them=0;go3()}}
 function gotHit(p){
- if(!M||!M.live||M.mode!=='duel')return;const d=Math.min(M.hp,p.dmg);M.hp-=d;M.taken+=d;
+ if(!M||!M.live||M.mode!=='duel')return;const d=Math.min(M.hp,p.dmg);M.gotLog.push({zone:p.nade?'blast':(p.zone||'chest'),dmg:p.dmg,gun:p.nade||p.gun||''});M.hp-=d;M.taken+=d;
  $('hurt').animate([{opacity:.95},{opacity:0}],{duration:450});shake(p.head?10:7);blip(70,.18,.5,'sine');
  try{navigator.vibrate&&navigator.vibrate(p.head?120:60)}catch(e){}
- feed((duel?.foe?.name||'Opponent')+(p.nade?' — '+p.nade+' −':' hit you −')+p.dmg+(p.head?' (headshot)':''),'bad');duelSend('hp',{hp:M.hp});mhud();
+ feed((duel?.foe?.name||'Opponent')+(p.nade?' — '+p.nade+' −':' hit your '+(p.zone||'body')+' −')+p.dmg,'bad');duelSend('hp',{hp:M.hp});mhud();
  if(M.hp<=0){duelSend('dead',{});end(false)}}
 $('dMake').onclick=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';connect([...Array(4)].map(()=>A[Math.floor(Math.random()*A.length)]).join(''),true)};
 $('dJoin').onclick=()=>{const c=$('dCode').value.trim().toUpperCase();if(c.length!==4){dStat('Type the 4-letter code');return}connect(c,false)};
@@ -868,7 +892,7 @@ function ringT(v=.12,d=2.5){const a=audio();if(!a)return;const t=a.currentTime,o
 function boomFx(colorA,colorB,size,dur){const f=$('fx'),i=document.createElement('i');i.style.background=`radial-gradient(circle,${colorA},${colorB} 45%,transparent 70%)`;f.append(i);
  i.animate([{width:'0px',height:'0px',opacity:1},{width:size+'px',height:size+'px',opacity:.95,offset:.25},{width:size*1.3+'px',height:size*1.3+'px',opacity:0}],{duration:dur,easing:'ease-out'}).onfinish=()=>i.remove()}
 function nadeHit(dmg,label){
- if(!M||!M.live)return;
+ if(!M||!M.live)return;M.hitLog.push({zone:'blast',dmg,gun:label});
  if(M.mode==='duel'){duelSend('hit',{dmg,head:false,nade:label});M.ehp=Math.max(0,M.ehp-dmg);M.dealt+=dmg;feed(label+' hit  '+dmg,'gold');mhud();return}
  M.dealt+=Math.min(dmg,Math.max(0,M.ehp));M.ehp-=dmg;dummyHit=performance.now();feed(label+' hit  '+dmg,'gold');
  $('hm').classList.remove('head');$('hm').animate([{opacity:1,transform:'scale(1.6)'},{opacity:0,transform:'scale(1)'}],{duration:450});mhud();
