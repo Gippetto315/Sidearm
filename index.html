@@ -63,9 +63,15 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #note{font-size:13px;font-weight:500;padding:5px 9px;max-width:40vw;text-align:right}
 #turn{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:14px;padding:6px 12px;display:none}
 @media (orientation:portrait){#turn{display:block}#bars{width:min(560px,92vw);top:calc(max(12px,env(safe-area-inset-top)) + 52px)}#mstats{top:calc(max(12px,env(safe-area-inset-top)) + 118px)}}
-#pad{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;grid-template-areas:". aim" "rel fire";gap:12px;align-items:end;justify-items:center}
+#pad{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;grid-template-areas:"nt nt" "nade aim" "rel fire";gap:12px;align-items:end;justify-items:center}
 .btn{border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .btn:active{background:rgba(255,255,255,.3)}
+#nade{grid-area:nade;width:56px;height:56px;position:relative}#nade span{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;border-radius:10px;background:#ff6a3d;color:#111;font-size:13px;display:grid;place-items:center}
+#nade.empty{opacity:.35}#nadeT{grid-area:nt;justify-self:start;min-height:32px;padding:0 12px;border-radius:16px;background:rgba(12,13,15,.6);border:1px solid rgba(255,255,255,.35);font-size:14px}
+#proj{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:40% 40% 46% 46%;background:radial-gradient(circle at 35% 30%,#8a9a6a,#3d4a2c 60%,#1f2617);box-shadow:0 2px 6px rgba(0,0,0,.6);opacity:0;pointer-events:none}
+#fx{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none}#fx i{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+#smokeV{position:fixed;inset:-10%;pointer-events:none;opacity:0;background:radial-gradient(circle at 30% 40%,rgba(200,204,208,.95),transparent 45%),radial-gradient(circle at 70% 55%,rgba(185,190,195,.95),transparent 50%),radial-gradient(circle at 50% 70%,rgba(170,175,180,.95),transparent 55%),rgba(150,155,160,.75)}
+#flashW{position:fixed;inset:0;background:#fff;pointer-events:none;opacity:0}
 #fire{grid-area:fire;width:84px;height:84px}#aim{grid-area:aim;width:60px;height:60px}#aim.on{background:rgba(255,255,255,.38)}#rel{grid-area:rel;width:52px;height:52px}
 .btn svg{width:46%;height:46%}
 #timer{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 50px);left:50%;transform:translateX(-50%);padding:3px 12px;font-size:17px;font-variant-numeric:tabular-nums}
@@ -74,6 +80,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #feed{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 96px);display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;max-width:44vw}
 #feed div{background:rgba(12,13,15,.6);border-radius:8px;padding:3px 9px;font-size:14px;white-space:nowrap;animation:fIn .2s ease-out}
 #feed .good{color:#fff}#feed .head{color:#ff6b60}#feed .bad{color:#ff8f87}#feed .gold{color:#ffb347}#feed .info{color:#aeb4bd}
+@media (max-height:500px){#feed div:nth-child(n+4){display:none}}
 @keyframes fIn{from{opacity:0;transform:translateX(16px)}}
 #radar{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);width:100px;height:100px;border-radius:50%;pointer-events:none}
 @media (orientation:portrait){#timer{top:calc(max(12px,env(safe-area-inset-top)) + 106px)}#streak{top:calc(max(12px,env(safe-area-inset-top)) + 140px)}#feed{top:calc(max(12px,env(safe-area-inset-top)) + 160px)}}
@@ -98,11 +105,14 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
  <div id="turn" class="glass">Turn sideways for the best view</div>
  <div id="pad">
   <button id="aim" class="btn" aria-label="Aim"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.6" fill="#fff"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg></button>
+  <button id="nade" class="btn" aria-label="Throw grenade"><svg viewBox="0 0 24 24" fill="#fff"><path d="M10 3h4v2h-4zM9 6h6l1 2a7 7 0 1 1-8 0z"/><path d="M15 4l4-2 1 2-4 1z" fill="#ffd08a"/></svg><span id="nadeN">2</span></button><button id="nadeT">Frag</button>
   <button id="rel" class="btn" aria-label="Reload"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   <button id="fire" class="btn" aria-label="Fire"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 8h13l2-2h3v4h-2l-1 2h-4l-1 2h-2l-1 6H5l1-6-3-1z"/></svg></button>
  </div>
  <div id="timer" class="glass">0:00</div><div id="streak"></div><div id="feed"></div>
  <canvas id="radar" width="200" height="200" aria-label="Radar"></canvas>
+ <div id="proj"></div><div id="fx"></div><div id="smokeV"></div><div id="flashW"></div>
+ <div id="medal"></div><div id="cd"></div>
  <div id="end"><h2 id="endT"></h2></div>
 </div>
 
@@ -158,6 +168,7 @@ details{margin-top:22px;color:var(--dim);font-size:14px}details a{color:#9fd3ff}
  <div class="wrap">
   <div id="top"><h1>Sidearm</h1><div id="lvl"><b id="lvN">1</b><div><small><span id="lvName">Recruit</span><span id="lvXp">0 / 150 XP</span></small><div class="meter"><i id="lvBar"></i></div></div></div></div>
   <div id="hero"></div>
+  <div id="hq2"></div>
   <div class="tabs" role="tablist"><button data-t="load" class="on">Loadout</button><button data-t="stats">Stats</button><button data-t="hist">Matches</button></div>
   <div id="pane"></div>
   <details><summary>Credits</summary><div id="credits"></div></details>
@@ -206,8 +217,44 @@ details{margin-top:22px;color:var(--dim);font-size:14px}details a{color:#9fd3ff}
 #sum .xpl{margin-top:14px;font-size:15px;color:#cfd3d9}#sum .xpl div{display:flex;justify-content:space-between;padding:3px 0}
 #sum .xpl div:last-child{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;color:var(--ink);font-size:18px}
 #sum .play{width:100%;margin-top:16px}
+#sum .rec{margin-top:12px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(255,179,71,.18),transparent);border:1px solid rgba(255,179,71,.5);color:#ffd08a;font-size:15px}
+#sum .medals{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#sum .medals span{padding:4px 10px;border-radius:14px;background:#2a2218;border:1px solid #6b5326;color:#ffd08a;font-size:14px}
+#duelS{position:fixed;inset:0;z-index:30;background:rgba(8,9,11,.85);display:grid;place-items:center;padding:16px;overflow-y:auto}
+#duelS .card{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+#duelS h2{margin:0;font-size:36px}#duelS .sub{color:var(--dim);margin:4px 0 14px}
+.fl{display:flex;flex-direction:column;gap:4px;color:var(--dim);font-size:14px}
+#duelS input{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#0f1113;color:#fff;font:700 20px Rajdhani,system-ui;padding:0 12px}
+#dCode{flex:1 1 120px;text-transform:uppercase;letter-spacing:.3em;text-align:center}
+.orline{text-align:center;color:var(--dim);margin:12px 0 2px;font-size:14px}
+.dstat{min-height:26px;margin-top:12px;font-size:18px;color:#ffd08a;text-align:center}.dstat b{font-size:34px;letter-spacing:.25em;color:#fff;display:block}
+.wide{width:100%;margin-top:10px}
+#hq2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:700px){#hq2{grid-template-columns:minmax(0,1fr)}}
+.hcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.hcard h3{margin:0 0 8px;font-size:15px;letter-spacing:.1em;color:var(--xp);display:flex;justify-content:space-between}.hcard h3 span{color:var(--dim);letter-spacing:0;font-weight:500}
+.dc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}.dc:first-of-type{border-top:0}
+.dc b{font-size:16px}.dc small{color:#ffd08a;font-size:14px;text-align:right}.dc .meter{grid-column:1/-1;margin-top:4px}.dc .meter i{background:#ffb347}
+.dc.done b{color:var(--good)}.dc.done .meter i{background:var(--good)}
+.chipsR{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.chip{padding:5px 11px;border-radius:14px;background:#23272d;border:1px solid var(--line);font-size:14px}
+.chip.hot{border-color:#ff8a3d;color:#ffb37a}.chip.go{border-color:var(--good);color:#8ff0b5}
+.nu .photo{filter:grayscale(1) brightness(.5) blur(2.5px);margin:6px 0 8px}
+.nu b{font-size:20px}.nu small{display:block;color:var(--dim);font-size:14px}
+.fin{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.fin button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:#1b1e23;font-size:14px}
+.fin button.on{border-color:var(--xp);color:var(--xp)}.fin button[disabled]{opacity:.4}
+#medal{position:fixed;left:50%;top:30%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0}
+#medal b{display:block;font-size:30px;letter-spacing:.06em;color:#ffcf6b;text-shadow:0 0 18px rgba(255,170,40,.9),0 2px 3px #000}#medal small{font-size:16px;color:#fff;text-shadow:0 1px 3px #000}
+#cd{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-size:min(32vw,180px);font-weight:700;color:#fff;text-shadow:0 0 30px rgba(255,59,48,.8)}
 </style>
 <div id="sum" class="hide"><div class="card" id="sumC"></div></div>
+<div id="duelS" class="hide"><div class="card">
+ <h2>Duel</h2><p class="sub">Two phones, one fight. Both of you open Sidearm, one makes a match, the other types the code.</p>
+ <label class="fl">Your name<input id="dName" maxlength="14" autocomplete="nickname"></label>
+ <div class="row"><button class="play" id="dMake">Make a match</button></div>
+ <div class="orline">or join one</div>
+ <div class="row"><input id="dCode" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off"><button class="ghost" id="dJoin">Join</button></div>
+ <div id="dStat" class="dstat"></div>
+ <button class="ghost wide" id="dCancel">Cancel</button>
+</div></div>
 
 <!-- ================= SPLASH: the red dot ignites, flares out, a shot flashes, SIDEARM lands, then it zooms into the dot ================= -->
 <style>
@@ -323,12 +370,13 @@ const RAW=[
  ['gold','Gold Desert Eagle','hc50',7,88,{body:50,head:110,delay:360,rate:.95,kick:2}]
 ];
 const HAS_PHOTO=new Set(['m9','water','glock','capgun','r686','raygun','m29','deagle']);
-const GUNS=RAW.map(([id,name,k,mag,l,o={}],i)=>{
+const ALL_GUNS=RAW.map(([id,name,k,mag,l,o={}],i)=>{
  const g={...K[k],id,name,mag,cls:k,no:i+1,lvl:l>18?Math.round(18+(l-18)*.6):l,...o};
  if(i>=8&&!o.delay){const t=(i*37)%9-4;g.delay=Math.max(50,g.delay+t*4);g.rate=+(g.rate*(1+t*.012)).toFixed(3);g.body+=t%3}
  g.style=k==='fun'?'fun':k==='bp'?'flint':k==='mp'?'mp':/^r|^hc$|^hc500$/.test(k)?'rev':'pistol';
  return g});
-const TYPES=['Pistols','Revolvers','Hand cannons','Machine pistols','Classics','Fun'];
+const GUNS=ALL_GUNS.filter(g=>HAS_PHOTO.has(g.id)); // only the 8 with photos for now
+const TYPES=['Pistols','Revolvers','Hand cannons','Machine pistols','Classics','Fun'].filter(t=>GUNS.some(g=>g.type===t));
 // Guns still waiting for a photo get a drawn stand-in in the same dark style.
 function sil(g,u){
  const st=`<linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6ea"/><stop offset=".55" stop-color="#8d939c"/><stop offset="1" stop-color="#4b4f56"/></linearGradient>`,dk='#3a3d44';
@@ -371,6 +419,8 @@ let D;
 try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 if(!D)D=window.claude?.hot?.data?.D||(PREVIEW?sample():fresh());
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}window.claude?.hot?.snapshot(()=>({D}))}
+// newer saves get the new fields without touching anything already saved
+D.st.duels??=0;D.st.duelWins??=0;D.st.medals??=0;D.rec??={};D.medals??={};D.finish??={};D.name??='';D.streakDays??=0;
 save();
 
 // ---------- sound: real recordings, loaded once ----------
@@ -393,6 +443,58 @@ function play(n,{vol=1,rate=1,lp=0,delay=0}={}){const a=audio(),b=BUF[n];if(a&&!
 function blip(f,d,v=.25,type='square'){const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 addEventListener('pointerdown',()=>{audio();loadSfx()},{once:true,capture:true});
 
+// ================= DAILY CHALLENGES, DAY STREAK, NEXT UNLOCK, MEDALS, RECORDS, FINISHES =================
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// Mastery finishes: earned at each mastery rank, shown on the 3D gun in your hands.
+const FIN=[['Standard',0],['Silver',800],['Gold',1800],['Platinum',3600],['Diamond',7000]];
+// Each challenge: text, goals by tier, and how one match adds to it (sum) or sets it (max).
+const POOL=[
+ {id:'hits',t:n=>`Land ${n} hits`,n:[25,40,60],v:x=>x.hits},
+ {id:'heads',t:n=>`Land ${n} headshots`,n:[4,8,12],v:x=>x.heads},
+ {id:'wins',t:n=>`Win ${n} match${n>1?'es':''}`,n:[1,2,3],v:x=>x.win},
+ {id:'rev',t:n=>`Land ${n} hits with a revolver`,n:[10,20],v:x=>x.type==='Revolvers'?x.hits:0,lvl:5},
+ {id:'fun',t:n=>`Land ${n} hits with a fun gun`,n:[10,20],v:x=>x.fun?x.hits:0},
+ {id:'noreload',t:()=>'Win a match without reloading',n:[1],v:x=>x.win&&!x.reloads?1:0},
+ {id:'acc',t:n=>`Finish a match with ${n}%+ accuracy`,n:[50,60,70],v:(x,n)=>x.shots>=8&&x.acc>=n?1:0,bool:1},
+ {id:'streak',t:n=>`Land ${n} hits in a row`,n:[5,8,12],v:x=>x.bestStreak,max:1},
+ {id:'medals',t:n=>`Earn ${n} medals`,n:[3,5,8],v:x=>x.medals},
+ {id:'shots',t:n=>`Fire ${n} rounds`,n:[60,100,150],v:x=>x.shots},
+ {id:'flaw',t:()=>'Win a match without getting hit',n:[1],v:x=>x.win&&!x.taken?1:0},
+ {id:'quick',t:n=>`Win a match in under ${n} seconds`,n:[90,60],v:(x,n)=>x.win&&x.dur<n?1:0,bool:1}
+];
+function ensureDaily(){
+ const td=day();if(D.daily&&D.daily.day===td)return D.daily;
+ let seed=[...td].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const L=levelOf(D.xp).L,pool=POOL.filter(c=>!c.lvl||L>=c.lvl),list=[];
+ while(list.length<3){const c=pool[Math.floor(rnd()*pool.length)];if(list.some(x=>x.id===c.id))continue;const ti=Math.floor(rnd()*c.n.length);list.push({id:c.id,n:c.n[ti],xp:c.n.length===1?250:[150,250,400][ti]??250,p:0,done:0})}
+ D.daily={day:td,list};save();return D.daily}
+const goal=(c,d)=>c.bool||c.n.length===1?1:d.n;
+function applyDaily(x,xpl){
+ const dl=ensureDaily();
+ for(const d of dl.list){if(d.done)continue;const c=POOL.find(p=>p.id===d.id),v=c.v(x,d.n);d.p=c.max?Math.max(d.p,v):d.p+v;if(d.p>=goal(c,d)){d.done=1;xpl.push(['Daily: '+c.t(d.n),d.xp])}}}
+const xpTo=L=>{let t=0;for(let i=1;i<L;i++)t+=need(i);return t};
+function hq2(){
+ const dl=ensureDaily(),L=levelOf(D.xp).L,td=day(),streakLive=D.sd===td||D.sd===day(-1);
+ const nx=GUNS.filter(g=>g.lvl>L).sort((a,b)=>a.lvl-b.lvl)[0];
+ const ms=new Date();ms.setHours(24,0,0,0);const left=ms-Date.now(),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4);
+ $('hq2').innerHTML=`<div class="hcard"><div class="chipsR"><span class="chip hot">Day streak ${streakLive?D.streakDays:0}${streakLive&&D.streakDays>1?' · +'+Math.min(50,5*(D.streakDays-1))+'% XP':''}</span>${D.fw===td?'<span class="chip">First-win bonus used</span>':'<span class="chip go">First win today: 2× XP</span>'}</div>
+ <h3>DAILY CHALLENGES <span>New in ${hh}h ${mm}m</span></h3>${dl.list.map(d=>{const c=POOL.find(p=>p.id===d.id),G_=goal(c,d);return`<div class="dc${d.done?' done':''}"><b>${d.done?'✓ ':''}${esc(c.t(d.n))}</b><small>+${d.xp} XP</small><div class="meter"><i style="width:${Math.min(100,d.p/G_*100)}%"></i></div></div>`}).join('')}</div>
+ ${nx?`<div class="hcard nu"><h3>NEXT UNLOCK <span>Level ${nx.lvl}</span></h3><div class="photo">${pic(nx,'n')}</div><b>${esc(nx.name)}</b><small>${(xpTo(nx.lvl)-D.xp).toLocaleString()} XP to go</small><div class="meter"><i style="width:${Math.max(2,Math.min(100,(D.xp-xpTo(L))/(xpTo(nx.lvl)-xpTo(L))*100))}%"></i></div></div>`:'<div class="hcard nu"><h3>ARSENAL COMPLETE</h3><b>Every gun unlocked</b></div>'}`}
+// medals pop during the match and pay XP at the end
+const MEDALS={'Kaboom':75,'Blinded':50,'Double Tap':25,'Headshot Streak':75,'Quick Draw':50,'On Fire':50,'Unstoppable':100,'Godlike':200,'Last Stand':150,'Flawless':150,'One Mag':100,'Perfect Aim':200};
+function medal(n,quiet){if(!M)return;M.medals.push(n);if(quiet)return;const e=$('medal');e.innerHTML=`<b>${n.toUpperCase()}</b><small>+${MEDALS[n]} XP</small>`;
+ e.animate([{opacity:0,transform:'translateX(-50%) scale(1.6)'},{opacity:1,transform:'translateX(-50%) scale(1)',offset:.15},{opacity:1,offset:.8},{opacity:0,transform:'translateX(-50%) scale(1)'}],{duration:1500});
+ blip(880,.08,.15,'triangle');setTimeout(()=>blip(1320,.12,.15,'triangle'),90);feed('Medal: '+n,'gold')}
+const REC=[['fastWin','Fastest win',v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),-1],['bestAcc','Best accuracy (10+ shots)',v=>v+'%',1],['mostHits','Most hits in a match',v=>v,1],['mostHeads','Most headshots in a match',v=>v,1],['bestStreak','Longest hit streak',v=>v,1],['mostDmg','Most damage in a match',v=>v,1]];
+function records(x){const got=[],cand={fastWin:x.win?x.dur:null,bestAcc:x.shots>=10?x.acc:null,mostHits:x.hits,mostHeads:x.heads,bestStreak:x.bestStreak,mostDmg:x.dealt};
+ for(const[k,l,f,dir]of REC){const v=cand[k];if(v==null||!v&&dir>0)continue;const old=D.rec[k];if(old==null||(dir>0?v>old:v<old)){D.rec[k]=v;if(old!=null)got.push(l+': '+f(v))}}return got}
+
+// preview only: a sample career already mid-streak, with records, medals and some daily progress
+if(PREVIEW&&!D.sd){D.sd=day();D.streakDays=4;D.fw=null;
+ for(const h of [...D.hist].reverse())records({win:h.win,dur:h.dur,shots:h.shots,acc:Math.round(h.hits/h.shots*100),hits:h.hits,heads:h.heads,bestStreak:Math.min(h.hits,3+h.heads),dealt:h.dealt});
+ Object.assign(D.medals,{'Double Tap':9,'Quick Draw':4,'On Fire':6,'Headshot Streak':2,'Flawless':1});D.st.medals=22;
+ const dl=ensureDaily();dl.list[0].p=Math.floor(goal(POOL.find(p=>p.id===dl.list[0].id),dl.list[0])*.6);dl.list[1].p=goal(POOL.find(p=>p.id===dl.list[1].id),dl.list[1]);dl.list[1].done=1;save()}
+
 // ================= HOME =================
 let tab='load',filt='All';
 function hero(){
@@ -402,8 +504,10 @@ function hero(){
  <div><h2>${esc(g.name)}</h2><div class="cal">#${g.no} · ${esc(g.cal)} · ${esc(g.type)}${g.fun?' · <span class="tag">Fun gun</span>':''}${g.auto?' · <span class="tag">Full auto</span>':''}</div>
  ${spec('Damage',g.body,45,g.body)}${spec('Headshot',g.head,100,g.head)}${spec('Fire rate',1000/g.delay,10,Math.round(60000/g.delay))}${spec('Magazine',g.mag,30,g.mag)}${spec('Reload',g.rel,1.3,g.rel.toFixed(2)+'×')}
  <div class="mast"><span>Mastery: <b>${r.name}</b></span><span>${m.kills} kills · ${m.shots?Math.round(m.hits/m.shots*100):0}% acc</span></div><div class="mast meter"><i style="width:${r.pct*100}%"></i></div>
- <div class="row"><button class="play" id="goPrac">Play</button><button class="ghost" id="test">Test fire</button><button class="ghost" disabled>Duel · next update</button></div></div>`;
- $('goPrac').onclick=startMatch;$('test').onclick=()=>{audio();loadSfx().then(()=>shotSound(g))};
+ <div class="fin">${FIN.map(([n,x])=>`<button data-fin="${n}" class="${(D.finish[g.id]||'Standard')===n?'on':''}" ${m.xp<x?'disabled':''}>${n}${m.xp<x?' 🔒':''}</button>`).join('')}</div>
+ <div class="row"><button class="play" id="goPrac">Play</button><button class="ghost" id="test">Test fire</button><button class="ghost" id="goDuel">Duel</button></div></div>`;
+ $('goPrac').onclick=()=>startMatch('bot');$('goDuel').onclick=openDuel;
+ document.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>{D.finish[g.id]=b.dataset.fin;save();hero()});$('test').onclick=()=>{audio();loadSfx().then(()=>shotSound(g))};
 }
 function lvl(){const{L,into,next}=levelOf(D.xp);$('lvN').textContent=L;$('lvName').textContent=title(L);$('lvXp').textContent=`${into} / ${next} XP`;$('lvBar').style.width=into/next*100+'%'}
 function pane(){
@@ -418,14 +522,15 @@ function pane(){
  }else if(tab==='stats'){
   const t=(v,l)=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`,mins=Math.round(st.time/60);
   const fav=Object.entries(D.gun).sort((a,b)=>b[1].matches-a[1].matches)[0];
-  $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample career</div>':'')+`<button id="accGo" class="accGo"><span><small>Analytics</small><b>Shot accuracy by weapon</b></span><span class="accPct">${acc}%</span><span aria-hidden="true">›</span></button><div id="statsT">${t(st.matches,'Matches')}${t(st.wins+'–'+st.losses,'Wins – losses')}${t(st.kills,'Kills')}${t(st.deaths,'Deaths')}${t((st.kills/Math.max(1,st.deaths)).toFixed(2),'K/D')}${t(st.shots,'Bullets fired')}${t(st.hits,'Hits')}${t(acc+'%','Accuracy')}${t(st.heads,'Headshots')}${t((st.hits?Math.round(st.heads/st.hits*100):0)+'%','Headshot rate')}${t(st.reloads,'Reloads')}${t(st.dealt,'Damage dealt')}${t(st.taken,'Damage taken')}${t(st.best,'Best win streak')}${t(mins+' min','Time in matches')}${t(fav?esc(G(fav[0]).name):'—','Favorite gun')}</div>
+  $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample career</div>':'')+`<button id="accGo" class="accGo"><span><small>Analytics</small><b>Shot accuracy by weapon</b></span><span class="accPct">${acc}%</span><span aria-hidden="true">›</span></button><div id="statsT">${t(st.matches,'Matches')}${t(st.wins+'–'+st.losses,'Wins – losses')}${t(st.kills,'Kills')}${t(st.deaths,'Deaths')}${t((st.kills/Math.max(1,st.deaths)).toFixed(2),'K/D')}${t(st.shots,'Bullets fired')}${t(st.hits,'Hits')}${t(acc+'%','Accuracy')}${t(st.heads,'Headshots')}${t((st.hits?Math.round(st.heads/st.hits*100):0)+'%','Headshot rate')}${t(st.reloads,'Reloads')}${t(st.dealt,'Damage dealt')}${t(st.taken,'Damage taken')}${t(st.best,'Best win streak')}${t(mins+' min','Time in matches')}${t(fav?esc(G(fav[0]).name):'—','Favorite gun')}${t(st.duels,'Duels')}${t(st.duelWins,'Duel wins')}${t(st.medals,'Medals earned')}${t(st.nades||0,'Grenades thrown')}${t(D.streakDays||0,'Day streak')}</div>
+  <h3 style="margin:6px 0 10px;font-size:15px;letter-spacing:.1em;color:var(--xp)">PERSONAL RECORDS</h3><div id="statsT" class="recs">${REC.map(([k,l,f])=>t(D.rec[k]!=null?f(D.rec[k]):'—',l)).join('')}</div>
   <table class="stack"><thead><tr><th>Gun</th><th>Matches</th><th>Kills</th><th>Shots</th><th>Accuracy</th><th>Headshots</th><th>Mastery</th></tr></thead><tbody>${GUNS.filter(g=>D.gun[g.id]).map(g=>{const m=D.gun[g.id];return`<tr><td>${esc(g.name)}</td><td>${m.matches}</td><td>${m.kills}</td><td>${m.shots}</td><td>${m.shots?Math.round(m.hits/m.shots*100):0}%</td><td>${m.heads}</td><td>${rank(m.xp).name}</td></tr>`}).join('')||'<tr><td colspan="7">No matches yet</td></tr>'}</tbody></table>`;
  }else{
   const f=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
   $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample matches</div>':'')+`<table class="stack"><thead><tr><th>When</th><th>Result</th><th>Gun</th><th>Hits / shots</th><th>Headshots</th><th>XP</th></tr></thead><tbody>${D.hist.slice(0,50).map(h=>`<tr><td>${f(h.t)}</td><td class="${h.win?'win':'loss'}">${h.win?'Win':'Loss'}</td><td>${esc(G(h.gun).name)}</td><td>${h.hits} / ${h.shots}</td><td>${h.heads}</td><td>+${h.xp}</td></tr>`).join('')||'<tr><td colspan="6">No matches yet</td></tr>'}</tbody></table>`;
  }
 }
-function render(){lvl();hero();pane()}
+function render(){lvl();hero();hq2();pane()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;pane()});
 $('pane').addEventListener('click',e=>{if(e.target.closest('#accGo'))openAcc()});
 $('credits').innerHTML=`<p>3D hands and pistol: “FPS pistol animations” by <a href="https://sketchfab.com/3d-models/fps-pistol-animations-0d7a343dcb6f401197a73c91aee93f6d">Cransh</a> (hands “FP Arms” by bumstrum, pistol by raimeiyonke), <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, textures resized.</p><p>Gunshots, reloads and casings: <a href="https://bigsoundbank.com">BigSoundBank.com</a> by Joseph Sardin, CC0, trimmed.</p><p>Gun photos: Gippetto315.</p>`;
@@ -505,6 +610,7 @@ splashGo();
 if(PREVIEW)document.querySelector('#top h1').onclick=()=>{if($('splash'))return;const t=document.createElement('template');t.innerHTML=SPLASH;document.body.append(t.content);splashGo()}; // preview only: tap the title to replay the intro
 const SPLASH=$('splash').outerHTML;
 
+
 // ================= MATCH =================
 const cv=$('scene'),cx=cv.getContext('2d'),vid=$('cam'),world=$('world');
 let M=null,ads=false,reloading=false,camOn=false,pose=null,people=[],onT=null,dummy=null,dummyHit=0,lastShot=0,raf=0,botT=0;
@@ -532,7 +638,7 @@ function drawRange(t){
  R(arms,x-w*.58,y+h*.22,w*.18,h*.36,w*.09);R(arms,x+w*.4,y+h*.22,w*.18,h*.36,w*.09);
  R(torso,x-w*.42,y+h*.2,w*.84,h*.42,w*.16);neck.rect(x-w*.07,y+h*.17,w*.14,h*.05);head.arc(x,y+h*.1,w*.2,0,7);
  cx.fillStyle=dark;cx.fill(legs);cx.fill(arms);cx.fill(neck);cx.fillStyle=body;cx.fill(torso);cx.fill(head);
- const all=P();for(const p of[legs,arms,torso,neck])all.addPath(p);dummy={head,body:all};
+ const all=P();for(const p of[legs,arms,torso,neck])all.addPath(p);dummy={head,body:all,c:{x,y:y+h*.42}};
 }
 
 // ---- body tracker: Google MediaPipe pose, every frame, shapes built from the skeleton ----
@@ -602,7 +708,7 @@ function radar(t){
 function loop(t){
  if(!camOn)drawRange(t);else track();
  $('xh').classList.toggle('on',!!targetAtCenter());
- if(M&&M.live){bot(t);const sec=Math.floor((Date.now()-M.t0)/1000),tx=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if($('timer').textContent!==tx)$('timer').textContent=tx}
+ if(M&&M.live){if(M.mode!=='duel')bot(t);const sec=Math.floor((Date.now()-M.t0)/1000),tx=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if($('timer').textContent!==tx)$('timer').textContent=tx}
  radar(t);
  raf=requestAnimationFrame(loop)}
 
@@ -611,7 +717,8 @@ function bot(t){
  if(!botT)botT=t+2200;if(t<botT)return;
  botT=t+1500+Math.random()*1900;
  const g=G('m9');play(g.snd,{vol:.35,rate:.9,lp:1800});
- if(Math.random()<.34){const d=8+Math.floor(Math.random()*9);M.hp=Math.max(0,M.hp-d);M.taken+=d;
+ if(M.stun>Date.now())return;
+ if(Math.random()<.34*(M.smoke>Date.now()?.4:1)){const d=8+Math.floor(Math.random()*9);M.hp=Math.max(0,M.hp-d);M.taken+=d;
   $('hurt').animate([{opacity:.9},{opacity:0}],{duration:420});feed('Range bot hit you  −'+d,'bad');shake(7);blip(70,.18,.5,'sine');
   try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
   mhud();if(M.hp<=0)end(false)}
@@ -619,18 +726,18 @@ function bot(t){
 
 function mhud(){
  const g=G(M.gun);$('mag').textContent=M.mag;$('res').textContent=M.res;$('ammo').classList.toggle('low',M.mag<=Math.ceil(g.mag/5));$('gunTag').textContent=g.name;
- const hpP=M.hp/HPMAX*100;$('hpT').textContent=M.hp;$('hpB').style.width=hpP+'%';$('hpB').style.background=hpP>50?'var(--good)':hpP>25?'#f5c542':'var(--hit)';
- $('ehpT').textContent=Math.max(0,M.ehp);$('ehpB').style.width=Math.max(0,M.ehp)+'%';
+ const hpP=M.hp/M.max*100;$('hpT').textContent=M.hp;$('hpB').style.width=hpP+'%';$('hpB').style.background=hpP>50?'var(--good)':hpP>25?'#f5c542':'var(--hit)';
+ $('ehpT').textContent=Math.max(0,M.ehp);$('ehpB').style.width=Math.max(0,M.ehp)/M.emax*100+'%';
  $('mstats').textContent=`Hits ${M.hits}/${M.shots} · ${M.shots?Math.round(M.hits/M.shots*100):0}% · Headshots ${M.heads}`}
 
-const HPMAX=300;
-function startMatch(){
+const HPMAX=300,DUEL_HP=200;
+function startMatch(mode='bot'){
  audio();loadSfx();
- const g=G(D.equip);
- M={gun:g.id,live:true,hp:HPMAX,ehp:100,mag:g.mag,res:g.mag*4,shots:0,hits:0,heads:0,reloads:0,dealt:0,taken:0,t0:Date.now()};
+ const g=G(D.equip),duelM=mode==='duel',HP=duelM?DUEL_HP:HPMAX;
+ M={mode,max:HP,emax:duelM?DUEL_HP:100,medals:[],headRun:0,bestStreak:0,lastHitT:0,gun:g.id,live:!duelM,hp:HP,ehp:duelM?DUEL_HP:100,mag:g.mag,res:g.mag*4,shots:0,hits:0,heads:0,reloads:0,dealt:0,taken:0,t0:Date.now()};
  $('home').classList.add('hide');$('sum').classList.add('hide');$('match').classList.remove('hide');$('end').getAnimations().forEach(a=>a.cancel());$('end').className='';$('end').style.opacity=0;
- botT=0;reloading=false;M.streak=0;$('feed').innerHTML='';$('streak').classList.remove('on');$('timer').textContent='0:00';if(ads)aim();VM()?.active(true);VM()?.lock(false);mhud();
- cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+ $('foeName').textContent=duelM?(duel?.foe?.name||'Opponent'):'Range bot';nadeBusy=0;$('fx').innerHTML='';VM()?.finish(D.finish[g.id]||'Standard');botT=0;reloading=false;M.streak=0;$('feed').innerHTML='';$('streak').classList.remove('on');$('timer').textContent='0:00';if(ads)aim();VM()?.active(true);VM()?.lock(false);mhud();
+ nadeInit();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 
 function shake(p){world.animate([{translate:'0 0'},{translate:`${p}px ${-p}px`},{translate:`${-p*.6}px ${p*.4}px`},{translate:'0 0'}],{duration:160})}
 function fire(){
@@ -644,10 +751,15 @@ function fire(){
  const hit=targetAtCenter();if(!hit&&M.live){if(M.streak>=3)feed('Streak ended at '+M.streak,'info');M.streak=0;streakShow()}scored(hit,g);mhud();
  if(!M.mag&&M.res)setTimeout(reload,350)}
 function scored(hit,g){
- if(!hit||!M.live)return;const dm=hit.head?g.head:g.body;M.hits++;if(hit.head)M.heads++;M.dealt+=Math.min(dm,Math.max(0,M.ehp));M.ehp-=dm;dummyHit=performance.now();
+ if(!hit||!M.live)return;const dm=hit.head?g.head:g.body,now=performance.now();M.hits++;
+ if(M.hits===1&&Date.now()-M.t0<3000)medal('Quick Draw');
+ if(!g.auto&&M.lastHitT&&now-M.lastHitT<650&&now-(M.dtT||0)>1500){medal('Double Tap');M.dtT=now}M.lastHitT=now;
+ M.headRun=hit.head?M.headRun+1:0;if(M.headRun&&M.headRun%3===0)medal('Headshot Streak');
+ if(M.mode==='duel')duelSend('hit',{dmg:dm,head:hit.head});if(hit.head)M.heads++;M.dealt+=Math.min(dm,Math.max(0,M.ehp));M.ehp-=dm;dummyHit=performance.now();
  const hm=$('hm');hm.classList.toggle('head',hit.head);hm.animate([{opacity:1,transform:'scale(1.35)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1)'}],{duration:320});
  const n=$('dmg');n.textContent=(hit.head?'Headshot ':'')+dm;n.style.color=hit.head?'#ff6b60':'#fff';n.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,-26px)'}],{duration:600});
- setTimeout(()=>blip(hit.head?1900:1500,.07,.18),30);M.streak=(M.streak||0)+1;streakShow();feed(hit.head?'HEADSHOT  '+dm:'Hit  '+dm,hit.head?'head':'good');mhud();
+ setTimeout(()=>blip(hit.head?1900:1500,.07,.18),30);M.streak=(M.streak||0)+1;M.bestStreak=Math.max(M.bestStreak,M.streak);if(M.streak===5)medal('On Fire');if(M.streak===10)medal('Unstoppable');if(M.streak===20)medal('Godlike');streakShow();feed(hit.head?'HEADSHOT  '+dm:'Hit  '+dm,hit.head?'head':'good');mhud();
+ if(M.mode==='duel'){M.ehp=Math.max(0,M.ehp);mhud();return}
  if(M.ehp<=0){feed('Range bot eliminated','gold');end(true)}}
 // The model's own reloads, sped up or slowed down per gun; sounds land when the mag and slide move.
 function reload(){
@@ -659,44 +771,143 @@ function reload(){
 function aim(){ads=!ads;$('aim').classList.toggle('on',ads);world.classList.toggle('ads',ads);VM()?.ads(ads)}
 
 function end(win){
- if(!M||!M.live)return;M.live=false;let gone=false;const go=()=>{if(gone)return;gone=true;try{finish(win)}catch(err){console.error(err);home()}};$('end').onpointerdown=go;const e=$('end');e.className=win?'win':'lose';$('endT').textContent=win?'TARGET DOWN':'ELIMINATED';
+ if(!M||!M.live)return;M.live=false;let gone=false;const go=()=>{if(gone)return;gone=true;try{finish(win)}catch(err){console.error(err);home()}};$('end').onpointerdown=go;
+ if(win){if(M.hp<=M.max*.1)medal('Last Stand',1);if(!M.taken)medal('Flawless',1);if(!M.reloads)medal('One Mag',1);if(M.shots>=5&&M.hits===M.shots)medal('Perfect Aim',1)}
+ const e=$('end');e.className=win?'win':'lose';$('endT').textContent=win?(M.mode==='duel'?'VICTORY':'TARGET DOWN'):'ELIMINATED';
  e.animate([{opacity:0},{opacity:1}],{duration:win?300:900,fill:'forwards'});
  if(!win)blip(55,.9,.6,'sawtooth');
  setTimeout(go,win?1600:2300)}
 function finish(win){
  const g=G(M.gun),dur=Math.round((Date.now()-M.t0)/1000),acc=M.shots?M.hits/M.shots:0,before=levelOf(D.xp);
- const xpl=[['Hits',M.hits*10],['Headshots',M.heads*15],[win?'Win':'Finished',win?250:40],['Accuracy bonus',acc>=.5?Math.round(acc*100):0]].filter(r=>r[1]);
+ const td=day(),mxp=M.medals.reduce((a,n)=>a+MEDALS[n],0);
+ const xpl=[['Hits',M.hits*10],['Headshots',M.heads*15],[win?(M.mode==='duel'?'Duel win':'Win'):'Finished',win?(M.mode==='duel'?400:250):40],['Accuracy bonus',acc>=.5?Math.round(acc*100):0],['Medals ('+M.medals.length+')',mxp]].filter(r=>r[1]);
+ const base=xpl.reduce((a,r)=>a+r[1],0);
+ if(D.sd!==td){D.streakDays=D.sd===day(-1)?D.streakDays+1:1;D.sd=td}
+ if(D.streakDays>1)xpl.push(['Day streak '+D.streakDays+' (+'+Math.min(50,5*(D.streakDays-1))+'%)',Math.round(base*Math.min(.5,.05*(D.streakDays-1)))]);
+ if(win&&D.fw!==td){D.fw=td;xpl.push(['First win of the day ×2',base])}
+ const x={hits:M.hits,heads:M.heads,win:+win,shots:M.shots,acc:Math.round(acc*100),reloads:M.reloads,taken:M.taken,dealt:M.dealt,dur,bestStreak:M.bestStreak,medals:M.medals.length,type:g.type,fun:!!g.fun};
+ applyDaily(x,xpl);const newRec=records(x);
  const gained=xpl.reduce((a,r)=>a+r[1],0);D.xp+=gained;
+ D.st.nades=(D.st.nades||0)+M.thrown;D.st.medals+=M.medals.length;for(const n of M.medals)D.medals[n]=(D.medals[n]||0)+1;if(M.mode==='duel'){D.st.duels++;D.st.duelWins+=win}
  const st=D.st;st.matches++;win?st.wins++:st.losses++;st.kills+=win;st.deaths+=1-win;st.shots+=M.shots;st.hits+=M.hits;st.heads+=M.heads;st.reloads+=M.reloads;st.dealt+=M.dealt;st.taken+=M.taken;st.time+=dur;st.streak=win?st.streak+1:0;st.best=Math.max(st.best,st.streak);
  const m=D.gun[g.id]||(D.gun[g.id]={xp:0,shots:0,hits:0,heads:0,kills:0,matches:0});const r0=rank(m.xp).name;m.xp+=gained;m.shots+=M.shots;m.hits+=M.hits;m.heads+=M.heads;m.kills+=win;m.matches++;
  D.hist.unshift({t:Date.now(),gun:g.id,win:+win,hits:M.hits,shots:M.shots,heads:M.heads,xp:gained,dealt:M.dealt,taken:M.taken,dur,reloads:M.reloads});D.hist=D.hist.slice(0,3000);
  save();
  const after=levelOf(D.xp),r1=rank(m.xp),t=(v,l)=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`;
  $('sumC').innerHTML=`<h2 class="${win?'win':'loss'}">${win?'Victory':'Defeat'}</h2><div class="sub">${esc(g.name)} · ${Math.floor(dur/60)}:${String(dur%60).padStart(2,'0')}</div>
- <div class="grid">${t(M.dealt,'Damage dealt')}${t(M.taken,'Damage taken')}${t(M.hits+'/'+M.shots,'Hits / shots')}${t(Math.round(acc*100)+'%','Accuracy')}${t(M.heads,'Headshots')}${t(M.shots,'Bullets used')}${t(M.reloads,'Reloads')}${t(r1.name,'Mastery'+(r1.name!==r0?' · new':''))}</div>
+ <div class="grid">${t(M.dealt,'Damage dealt')}${t(M.taken,'Damage taken')}${t(M.hits+'/'+M.shots,'Hits / shots')}${t(Math.round(acc*100)+'%','Accuracy')}${t(M.heads,'Headshots')}${t(M.shots,'Bullets used')}${t(M.reloads,'Reloads')}${t(M.thrown,'Grenades')}${t(r1.name,'Mastery'+(r1.name!==r0?' · new':''))}</div>
  <div class="xpl">${xpl.map(r=>`<div><span>${r[0]}</span><span>+${r[1]} XP</span></div>`).join('')}<div><span>Total</span><span>+${gained} XP</span></div></div>
  <div class="mast"><span>Level ${after.L}${after.L>before.L?' · up from '+before.L:''}</span><span>${after.into} / ${after.next} XP</span></div><div class="meter"><i style="width:${after.into/after.next*100}%"></i></div>
- <button class="play" id="cont">Back to HQ</button>`;
- home();$('sum').classList.remove('hide');$('cont').onclick=()=>$('sum').classList.add('hide');
+ ${M.medals.length?`<div class="medals">${M.medals.map(n=>`<span>${n}</span>`).join('')}</div>`:''}
+ ${newRec.length?`<div class="rec">NEW RECORD · ${newRec.map(esc).join(' · ')}</div>`:''}
+ ${M.mode==='duel'&&duel?'<button class="play" id="rematch">Rematch</button><button class="ghost wide" id="cont">Back to HQ</button>':'<button class="play" id="cont">Back to HQ</button>'}`;
+ const wasDuel=M.mode==='duel';home();$('sum').classList.remove('hide');$('cont').onclick=()=>{$('sum').classList.add('hide');if(wasDuel)leaveDuel()};
+ if($('rematch'))$('rematch').onclick=()=>{duel.me=1;$('rematch').textContent='Waiting for '+(duel.foe?.name||'opponent')+'…';duelSend('rematch',{});tryRematch()};
 }
 function home(){try{$('end').getAnimations().forEach(a=>a.cancel())}catch(e){}$('end').style.opacity=0;M=null;cancelAnimationFrame(raf);VM()?.active(false);if(ads)aim();$('match').classList.add('hide');$('home').classList.remove('hide');render()}
+
+
+// ================= DUELS =================
+// Two phones join the same live channel by a 4-letter code. Each phone owns its own health;
+// a hit is sent to the other phone, which takes the damage and reports its health back.
+const SB_URL='https://lpydryxmurzqusgeruoa.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxweWRyeXhtdXJ6cXVzZ2VydW9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDA3NDAsImV4cCI6MjExMjcxNjc0MH0.n-MU1y3tmq1dk3bUhbfcdlUz1u4LybIeCdxqt8AGxbU';
+let sb=null,ch=null,duel=null;const myId=Math.random().toString(36).slice(2,10);
+const dStat=h=>$('dStat').innerHTML=h;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function openDuel(){$('dName').value=D.name||'';$('dCode').value='';dStat('');$('duelS').classList.remove('hide');startCam()}
+async function connect(code,host){
+ D.name=($('dName').value.trim()||'Player').slice(0,14);save();
+ dStat('Connecting…');
+ try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js');sb=sb||window.supabase.createClient(SB_URL,SB_KEY)}
+ catch(e){dStat(PREVIEW?'Duels connect on your phone link, not in this preview.':'Could not connect. Check your signal.');return}
+ leaveDuel();duel={code,host,foe:null,started:0,me:0,them:0};
+ ch=sb.channel('sidearm-'+code,{config:{broadcast:{self:false},presence:{key:myId}}});
+ ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),o=Object.keys(st).filter(k=>k!==myId);
+   if(o.length){duel.foe=st[o[0]][0];if(!duel.started){dStat('Connected: you vs '+esc(duel.foe.name));if(duel.host){duel.started=1;duelSend('start',{});go3()}}}
+   else if(duel.foe){feed(duel.foe.name+' left','info');if(M&&M.live&&M.mode==='duel')end(true);duel.foe=null}})
+  .on('broadcast',{event:'start'},()=>{if(!duel.started){duel.started=1;go3()}})
+  .on('broadcast',{event:'hit'},({payload:p})=>gotHit(p))
+  .on('broadcast',{event:'hp'},({payload:p})=>{if(M&&M.mode==='duel'){M.ehp=p.hp;mhud()}})
+  .on('broadcast',{event:'dead'},()=>{if(M&&M.live&&M.mode==='duel'){feed((duel.foe?.name||'Opponent')+' eliminated','gold');end(true)}})
+  .on('broadcast',{event:'flash'},()=>{if(M&&M.live&&M.mode==='duel')gotFlash()})
+  .on('broadcast',{event:'smoke'},()=>{if(M&&M.live&&M.mode==='duel')gotSmoke()})
+  .on('broadcast',{event:'rematch'},()=>{duel.them=1;tryRematch()})
+  .subscribe(async s=>{if(s==='SUBSCRIBED'){await ch.track({name:D.name,gun:G(D.equip).name,lvl:levelOf(D.xp).L});if(!duel.foe)dStat(host?`Your code<b>${code}</b>Waiting for your opponent…`:'Joined. Waiting for the match…')}
+   else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')dStat(PREVIEW?'Duels connect on your phone link, not in this preview.':'Could not connect. Check your signal.')})}
+function duelSend(event,payload){try{ch&&ch.send({type:'broadcast',event,payload})}catch(e){}}
+function leaveDuel(){if(ch){try{ch.untrack();sb.removeChannel(ch)}catch(e){}}ch=null;duel=null}
+function go3(){ // countdown, then fight
+ $('duelS').classList.add('hide');$('sum').classList.add('hide');startMatch('duel');
+ const c=$('cd');let n=3;const tick=()=>{if(!M)return;if(n>0){c.textContent=n;blip(600,.12,.2,'sine');c.animate([{opacity:1,transform:'scale(1.4)'},{opacity:0,transform:'scale(1)'}],{duration:900});n--;setTimeout(tick,1000)}
+  else{c.textContent='FIGHT';blip(1200,.25,.25,'sine');c.animate([{opacity:1,transform:'scale(1.2)'},{opacity:0,transform:'scale(1)'}],{duration:900});M.live=true;M.t0=Date.now()}};tick()}
+function tryRematch(){if(duel&&duel.me&&duel.them){duel.me=duel.them=0;go3()}}
+function gotHit(p){
+ if(!M||!M.live||M.mode!=='duel')return;const d=Math.min(M.hp,p.dmg);M.hp-=d;M.taken+=d;
+ $('hurt').animate([{opacity:.95},{opacity:0}],{duration:450});shake(p.head?10:7);blip(70,.18,.5,'sine');
+ try{navigator.vibrate&&navigator.vibrate(p.head?120:60)}catch(e){}
+ feed((duel?.foe?.name||'Opponent')+(p.nade?' — '+p.nade+' −':' hit you −')+p.dmg+(p.head?' (headshot)':''),'bad');duelSend('hp',{hp:M.hp});mhud();
+ if(M.hp<=0){duelSend('dead',{});end(false)}}
+$('dMake').onclick=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';connect([...Array(4)].map(()=>A[Math.floor(Math.random()*A.length)]).join(''),true)};
+$('dJoin').onclick=()=>{const c=$('dCode').value.trim().toUpperCase();if(c.length!==4){dStat('Type the 4-letter code');return}connect(c,false)};
+$('dCancel').onclick=()=>{leaveDuel();$('duelS').classList.add('hide')};
+
+// ================= GRENADES =================
+// The camera can't judge distance, so a blast counts by how close a body is to your crosshair when it lands.
+const NADES=[['frag','Frag',2,1],['flash','Flashbang',1,3],['smoke','Smoke',1,5],['molo','Molotov',1,8]];
+let nadeBusy=0;
+function nadeInit(){const L=levelOf(D.xp).L;M.nades={};for(const[k,,n,l]of NADES)if(L>=l)M.nades[k]=n;M.nadeSel='frag';M.thrown=0;nadeUI()}
+function nadeUI(){if(!M)return;const k=M.nadeSel,n=M.nades[k]||0;$('nadeN').textContent=n;$('nade').classList.toggle('empty',!n);$('nadeT').textContent=NADES.find(x=>x[0]===k)[1]+' ▸'}
+function nadeCycle(){if(!M)return;const ks=Object.keys(M.nades);M.nadeSel=ks[(ks.indexOf(M.nadeSel)+1)%ks.length];nadeUI()}
+function near(R){
+ let best=null;
+ if(camOn){const vh=vid.videoHeight||1,vw=vid.videoWidth||1;for(const L of people){const pts=[L[11],L[12],L[23],L[24]].filter(p=>p&&p.v>.3);if(!pts.length)continue;const x=pts.reduce((a,p)=>a+p.x,0)/pts.length,y=pts.reduce((a,p)=>a+p.y,0)/pts.length,d=Math.hypot(x-vw/2,y-vh/2)/vh;if(best==null||d<best)best=d}}
+ else if(dummy&&dummy.c){best=Math.hypot(dummy.c.x-cv.width/2,dummy.c.y-cv.height/2)/cv.height}
+ return best!=null&&best<R?best:null}
+function noiseFx(type,f,d,v){const a=audio();if(!a)return;const t=a.currentTime,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=b;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(g).connect(a.destination);s.start(t)}
+function ringT(v=.12,d=2.5){const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.value=3700;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+function boomFx(colorA,colorB,size,dur){const f=$('fx'),i=document.createElement('i');i.style.background=`radial-gradient(circle,${colorA},${colorB} 45%,transparent 70%)`;f.append(i);
+ i.animate([{width:'0px',height:'0px',opacity:1},{width:size+'px',height:size+'px',opacity:.95,offset:.25},{width:size*1.3+'px',height:size*1.3+'px',opacity:0}],{duration:dur,easing:'ease-out'}).onfinish=()=>i.remove()}
+function nadeHit(dmg,label){
+ if(!M||!M.live)return;
+ if(M.mode==='duel'){duelSend('hit',{dmg,head:false,nade:label});M.ehp=Math.max(0,M.ehp-dmg);M.dealt+=dmg;feed(label+' hit  '+dmg,'gold');mhud();return}
+ M.dealt+=Math.min(dmg,Math.max(0,M.ehp));M.ehp-=dmg;dummyHit=performance.now();feed(label+' hit  '+dmg,'gold');
+ $('hm').classList.remove('head');$('hm').animate([{opacity:1,transform:'scale(1.6)'},{opacity:0,transform:'scale(1)'}],{duration:450});mhud();
+ if(M.ehp<=0){feed('Range bot eliminated','gold');if(label==='Frag')medal('Kaboom');end(true)}}
+function throwNade(){
+ audio();if(!M||!M.live||nadeBusy)return;const k=M.nadeSel;if(!M.nades[k]){blip(200,.08,.15);return}
+ M.nades[k]--;M.thrown++;nadeBusy=1;nadeUI();noiseFx('highpass',3500,.05,.5);feed(NADES.find(x=>x[0]===k)[1]+' out','info');
+ const W=innerWidth,H=innerHeight,p=$('proj');p.style.background=k==='flash'?'radial-gradient(circle at 35% 30%,#d7dbe0,#7d838c 60%,#3a3e44)':k==='smoke'?'radial-gradient(circle at 35% 30%,#9aa0a8,#4b5058 60%,#24272b)':k==='molo'?'radial-gradient(circle at 35% 30%,#ffd27a,#b3561c 55%,#4a2208)':'';
+ p.animate([{transform:`translate(${W*.82}px,${H*1.02}px) scale(1.5) rotate(0deg)`,opacity:1},{transform:`translate(${W*.62}px,${H*.18}px) scale(.8) rotate(300deg)`,opacity:1,offset:.5},{transform:`translate(${W*.5}px,${H*.5}px) scale(.35) rotate(560deg)`,opacity:1}],{duration:750,easing:'cubic-bezier(.3,.1,.5,1)'}).onfinish=()=>{p.style.opacity=0;land(k)}}
+function land(k){
+ setTimeout(()=>{nadeBusy=0},300);if(!M)return;const S=Math.min(innerWidth,innerHeight);
+ if(k==='frag'){boomFx('#fff6d0','#ff8a1c',S*.9,900);boomFx('rgba(60,55,50,.9)','rgba(40,38,35,.6)',S*1.2,1800);noiseFx('lowpass',500,1.6,1.4);blip(55,.6,.8,'sine');shake(16);try{navigator.vibrate&&navigator.vibrate(160)}catch(e){}
+  const d=near(.26);if(d!=null)nadeHit(Math.round(95*(1-d/.26*.65)),'Frag');else feed('Frag missed','info')}
+ else if(k==='flash'){$('flashW').animate([{opacity:.55},{opacity:0}],{duration:500});noiseFx('bandpass',3000,.3,1.2);shake(6);
+  const d=near(.36);if(d!=null){if(M.mode==='duel'){duelSend('flash',{});feed('Flashed '+(duel?.foe?.name||'them'),'gold')}else{M.stun=Date.now()+4500;feed('Range bot blinded','gold')}medal('Blinded')}else feed('Flash missed','info')}
+ else if(k==='smoke'){noiseFx('highpass',1400,2.4,.35);boomFx('rgba(205,208,212,.95)','rgba(170,175,180,.8)',S*1.1,8000);
+  if(M.mode==='duel'){duelSend('smoke',{});feed('Smoke on '+(duel?.foe?.name||'them'),'gold')}else{M.smoke=Date.now()+8000;feed('Range bot can’t see you','gold')}}
+ else if(k==='molo'){noiseFx('highpass',4200,.25,.9);let n=0;const tick=()=>{if(!M||!M.live||n++>=5)return;boomFx('#ffe27a','#ff5a1a',S*.55,1100);noiseFx('lowpass',1300,1,.45);if(near(.22)!=null)nadeHit(9,'Fire');setTimeout(tick,1000)};tick()}}
+function gotFlash(){$('flashW').animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:3800});ringT();shake(8);feed('FLASHED','bad')}
+function gotSmoke(){$('smokeV').animate([{opacity:0},{opacity:.92,offset:.08},{opacity:.92,offset:.75},{opacity:0}],{duration:7500});noiseFx('highpass',1400,2.4,.3);feed('You’re in smoke','bad')}
+$('nade').addEventListener('pointerdown',e=>{e.preventDefault();throwNade()});$('nadeT').onclick=nadeCycle;
 
 const press=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
 let autoT=0;const stopAuto=()=>{clearInterval(autoT);autoT=0};
 $('fire').addEventListener('pointerdown',e=>{e.preventDefault();fire();const g=M&&G(M.gun);if(g&&g.auto){stopAuto();autoT=setInterval(fire,g.delay)}});
 for(const t of['pointerup','pointercancel','pointerleave'])$('fire').addEventListener(t,stopAuto);
 press('aim',aim);press('rel',reload);
-$('quit').onclick=()=>{if(M&&M.live&&M.shots){end(false)}else home()};
+$('quit').onclick=()=>{if(M&&M.mode==='duel'){if(M.live){duelSend('dead',{});end(false)}else{home();leaveDuel()}}else if(M&&M.live&&M.shots){end(false)}else home()};
 addEventListener('keydown',e=>{if(!M)return;if(e.code==='Space')fire();if(e.key==='r')reload();if(e.key==='a')aim()});
 
-$('camBtn').addEventListener('click',async()=>{
- audio();
+async function startCam(){
+ if(camOn)return;audio();
  try{
   const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false});
   vid.srcObject=st;await vid.play();vid.style.display='block';cv.style.display='none';camOn=true;$('camBtn').style.display='none';
   await startPose();
  }catch(e){note(camOn?'Body tracker offline: shots still fire':'Camera is blocked here. It opens on your phone.')}
-});
+}
+$('camBtn').addEventListener('click',startCam);
 }
 </script>
 
@@ -735,7 +946,8 @@ function play(a,fade){if(cur&&cur!==a)cur.fadeOut(fade);A.idle.fadeOut(fade);a.r
 
 const SRC=location.hostname.endsWith('github.io')?['pistol.glb']:['/_blob/f79aafb381c86c25de8563e510bec40f','pistol.glb'];
 function loadGun(i){new GLTFLoader().load(SRC[i],g=>{
- const root=g.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material.envMapIntensity=1.1}});scene.add(root);
+ const root=g.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material.envMapIntensity=1.1;if(o.material.name!=='arms'&&!gunMat.includes(o.material))gunMat.push(o.material)}});scene.add(root);
+ gunBase=gunMat.map(m=>({c:m.color.clone(),m:m.metalness,r:m.roughness,mm:m.metalnessMap,e:m.emissive.clone()}));if(pendingFin)window.VM.finish(pendingFin);
  mixer=new THREE.AnimationMixer(root);
  const clip=n=>g.animations.find(c=>c.name.includes(n));
  A.idle=mixer.clipAction(clip('Idle'));
@@ -747,7 +959,10 @@ function loadGun(i){new GLTFLoader().load(SRC[i],g=>{
 },e=>{if(e.total)note(`Loading gun ${Math.round(e.loaded/e.total*100)}%`)},()=>i+1<SRC.length?loadGun(i+1):note("The 3D gun didn't load"))}
 loadGun(0);
 
+const gunMat=[];let gunBase=null,pendingFin=null;
+const FINISH={Silver:{c:0xdfe6ee,m:.9,r:.28},Gold:{c:0xffc65a,m:1,r:.24,e:0x1a0f00},Platinum:{c:0xf3f5ff,m:1,r:.14},Diamond:{c:0x8ff4ff,m:.95,r:.08,e:0x05303a}};
 window.VM={
+ finish(n){if(!gunBase){pendingFin=n;return}gunMat.forEach((m,i)=>{const b=gunBase[i],f=FINISH[n];if(!f){m.color.copy(b.c);m.metalness=b.m;m.roughness=b.r;m.metalnessMap=b.mm;m.emissive.copy(b.e)}else{m.color.setHex(f.c);m.metalness=f.m;m.roughness=f.r;m.metalnessMap=null;m.emissive.setHex(f.e||0)}m.needsUpdate=true})},
  fire(o={}){if(!mixer)return;play(A.fire,.02);
   if(o.flash!=='none'){const c=FLASH[o.flash]||FLASH.fire;flash.material.color.setHex(c[0]);flashLight.color.setHex(c[1]);flashT=.05;flash.material.rotation=Math.random()*6.3;flash.scale.setScalar(.09+Math.random()*.05)}
   if(o.brass){const s=shells[shellI++%shells.length];body.localToWorld(s.position.copy(PORT));right.setFromMatrixColumn(cam.matrixWorld,0);
