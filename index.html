@@ -69,6 +69,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #fire{grid-area:fire;width:84px;height:84px}#aim{grid-area:aim;width:60px;height:60px}#aim.on{background:rgba(255,255,255,.38)}#rel{grid-area:rel;width:52px;height:52px}
 .btn svg{width:46%;height:46%}
 #end{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+#end.win,#end.lose{pointer-events:auto}
 #end.lose{background:rgba(170,0,0,.86)}#end.win{background:rgba(0,0,0,.55)}
 #end h2{margin:0;font-size:clamp(40px,9vw,84px);letter-spacing:.04em;text-shadow:0 3px 18px rgba(0,0,0,.5)}
 </style>
@@ -376,15 +377,16 @@ function bot(t){
 
 function mhud(){
  const g=G(M.gun);$('mag').textContent=M.mag;$('res').textContent=M.res;$('ammo').classList.toggle('low',M.mag<=Math.ceil(g.mag/5));$('gunTag').textContent=g.name;
- $('hpT').textContent=M.hp;$('hpB').style.width=M.hp+'%';$('hpB').style.background=M.hp>50?'var(--good)':M.hp>25?'#f5c542':'var(--hit)';
+ const hpP=M.hp/HPMAX*100;$('hpT').textContent=M.hp;$('hpB').style.width=hpP+'%';$('hpB').style.background=hpP>50?'var(--good)':hpP>25?'#f5c542':'var(--hit)';
  $('ehpT').textContent=Math.max(0,M.ehp);$('ehpB').style.width=Math.max(0,M.ehp)+'%';
  $('mstats').textContent=`Hits ${M.hits}/${M.shots} · ${M.shots?Math.round(M.hits/M.shots*100):0}% · Headshots ${M.heads}`}
 
+const HPMAX=300;
 function startMatch(){
  audio();loadSfx();
  const g=G(D.equip);
- M={gun:g.id,live:true,hp:100,ehp:100,mag:g.mag,res:g.mag*4,shots:0,hits:0,heads:0,reloads:0,dealt:0,taken:0,t0:Date.now()};
- $('home').classList.add('hide');$('sum').classList.add('hide');$('match').classList.remove('hide');$('end').style.opacity=0;
+ M={gun:g.id,live:true,hp:HPMAX,ehp:100,mag:g.mag,res:g.mag*4,shots:0,hits:0,heads:0,reloads:0,dealt:0,taken:0,t0:Date.now()};
+ $('home').classList.add('hide');$('sum').classList.add('hide');$('match').classList.remove('hide');$('end').getAnimations().forEach(a=>a.cancel());$('end').className='';$('end').style.opacity=0;
  botT=0;reloading=false;if(ads)aim();VM()?.active(true);VM()?.lock(false);mhud();
  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 
@@ -415,10 +417,10 @@ function reload(){
 function aim(){ads=!ads;$('aim').classList.toggle('on',ads);world.classList.toggle('ads',ads);VM()?.ads(ads)}
 
 function end(win){
- M.live=false;const e=$('end');e.className=win?'win':'lose';$('endT').textContent=win?'TARGET DOWN':'ELIMINATED';
+ if(!M||!M.live)return;M.live=false;let gone=false;const go=()=>{if(gone)return;gone=true;try{finish(win)}catch(err){console.error(err);home()}};$('end').onpointerdown=go;const e=$('end');e.className=win?'win':'lose';$('endT').textContent=win?'TARGET DOWN':'ELIMINATED';
  e.animate([{opacity:0},{opacity:1}],{duration:win?300:900,fill:'forwards'});
  if(!win)blip(55,.9,.6,'sawtooth');
- setTimeout(()=>finish(win),win?1600:2300)}
+ setTimeout(go,win?1600:2300)}
 function finish(win){
  const g=G(M.gun),dur=Math.round((Date.now()-M.t0)/1000),acc=M.shots?M.hits/M.shots:0,before=levelOf(D.xp);
  const xpl=[['Hits',M.hits*10],['Headshots',M.heads*15],[win?'Win':'Finished',win?250:40],['Accuracy bonus',acc>=.5?Math.round(acc*100):0]].filter(r=>r[1]);
@@ -435,7 +437,7 @@ function finish(win){
  <button class="play" id="cont">Back to HQ</button>`;
  home();$('sum').classList.remove('hide');$('cont').onclick=()=>$('sum').classList.add('hide');
 }
-function home(){M=null;cancelAnimationFrame(raf);VM()?.active(false);if(ads)aim();$('match').classList.add('hide');$('home').classList.remove('hide');render()}
+function home(){try{$('end').getAnimations().forEach(a=>a.cancel())}catch(e){}$('end').style.opacity=0;M=null;cancelAnimationFrame(raf);VM()?.active(false);if(ads)aim();$('match').classList.add('hide');$('home').classList.remove('hide');render()}
 
 const press=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
 press('fire',fire);press('aim',aim);press('rel',reload);
