@@ -68,6 +68,15 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .btn:active{background:rgba(255,255,255,.3)}
 #fire{grid-area:fire;width:84px;height:84px}#aim{grid-area:aim;width:60px;height:60px}#aim.on{background:rgba(255,255,255,.38)}#rel{grid-area:rel;width:52px;height:52px}
 .btn svg{width:46%;height:46%}
+#timer{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 50px);left:50%;transform:translateX(-50%);padding:3px 12px;font-size:17px;font-variant-numeric:tabular-nums}
+#streak{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 84px);left:50%;transform:translateX(-50%);font-size:20px;font-weight:700;color:#ffb347;text-shadow:0 0 12px rgba(255,120,40,.8),0 1px 2px #000;opacity:0;transition:opacity .2s;white-space:nowrap}
+#streak.on{opacity:1}
+#feed{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 96px);display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;max-width:44vw}
+#feed div{background:rgba(12,13,15,.6);border-radius:8px;padding:3px 9px;font-size:14px;white-space:nowrap;animation:fIn .2s ease-out}
+#feed .good{color:#fff}#feed .head{color:#ff6b60}#feed .bad{color:#ff8f87}#feed .gold{color:#ffb347}#feed .info{color:#aeb4bd}
+@keyframes fIn{from{opacity:0;transform:translateX(16px)}}
+#radar{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);width:100px;height:100px;border-radius:50%;pointer-events:none}
+@media (orientation:portrait){#timer{top:calc(max(12px,env(safe-area-inset-top)) + 106px)}#streak{top:calc(max(12px,env(safe-area-inset-top)) + 140px)}#feed{top:calc(max(12px,env(safe-area-inset-top)) + 160px)}}
 #end{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
 #end.win,#end.lose{pointer-events:auto}
 #end.lose{background:rgba(170,0,0,.86)}#end.win{background:rgba(0,0,0,.55)}
@@ -92,6 +101,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   <button id="rel" class="btn" aria-label="Reload"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   <button id="fire" class="btn" aria-label="Fire"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 8h13l2-2h3v4h-2l-1 2h-4l-1 2h-2l-1 6H5l1-6-3-1z"/></svg></button>
  </div>
+ <div id="timer" class="glass">0:00</div><div id="streak"></div><div id="feed"></div>
+ <canvas id="radar" width="200" height="200" aria-label="Radar"></canvas>
  <div id="end"><h2 id="endT"></h2></div>
 </div>
 
@@ -107,8 +118,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .meter{height:8px;border-radius:4px;background:#2b3038;overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--xp)}
 #hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
 @media(max-width:700px){#hero{grid-template-columns:minmax(0,1fr)}}
-.photo{background:#f3f3f1;border-radius:12px;display:grid;place-items:center;overflow:hidden;aspect-ratio:3/2}
-.photo img{width:100%;height:100%;object-fit:contain}
+.photo{background:#0e0e10;border-radius:12px;display:grid;place-items:center;overflow:hidden;aspect-ratio:752/240}
+.photo img{width:100%;height:100%;object-fit:cover}
 #hero h2{margin:0;font-size:32px;line-height:1.05}
 #hero .cal{color:var(--dim);font-size:16px;margin:2px 0 12px}
 .spec{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:14px;color:#cfd3d9;margin:5px 0}
@@ -122,12 +133,16 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .tabs{display:flex;gap:6px;margin:4px 0 12px;border-bottom:1px solid var(--line)}
 .tabs button{padding:10px 14px;min-height:44px;font-size:17px;color:var(--dim);border-bottom:3px solid transparent}
 .tabs button.on{color:var(--ink);border-color:var(--xp)}
-#guns{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+#guns{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .gun{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
 .gun.on{border-color:var(--xp);box-shadow:0 0 0 1px var(--xp) inset}
 .gun b{font-size:18px}.gun small{color:var(--dim);font-size:13px;display:flex;justify-content:space-between}
 .gun .lock{position:absolute;inset:0;border-radius:14px;background:rgba(18,20,23,.78);display:grid;place-items:center;font-size:16px;text-align:center;padding:10px}
 .tag{font-size:13px;color:#ffd27a}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#1b1e23;color:#cfd3d9;font-size:15px}
+.chips button.on{background:var(--xp);border-color:var(--xp);color:#111}
+.owned{color:var(--dim);font-size:14px;margin:6px 0 10px}
 #statsT{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .tile b{display:block;font-size:28px;line-height:1.1}.tile small{color:var(--dim);font-size:13px}
@@ -149,6 +164,38 @@ details{margin-top:22px;color:var(--dim);font-size:14px}details a{color:#9fd3ff}
  </div>
 </div>
 
+<!-- ================= SHOT ACCURACY BY WEAPON ================= -->
+<style>
+.accGo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;margin-bottom:12px;border-radius:14px;background:linear-gradient(120deg,#1d1410,#15171b 60%);border:1px solid rgba(255,106,61,.45);box-shadow:0 0 24px rgba(255,106,61,.12)}
+.accGo small{display:block;color:var(--xp);font-size:13px}.accGo b{font-size:21px}.accGo .accPct{margin-left:auto;font-size:30px;color:var(--xp)}
+#acc{position:fixed;inset:0;z-index:40;background:#0a0b0d;overflow-y:auto;padding:0 max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#acc.on{transform:none}
+#acc .hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 0 10px;background:linear-gradient(#0a0b0d 80%,transparent)}
+#acc .hd button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#16181c;font-size:22px}
+#acc h2{margin:0;font-size:22px;letter-spacing:.06em;color:#eef0f3}
+#acc .seg{display:flex;gap:6px;margin:4px 0 14px;overflow-x:auto}#acc .seg button{flex:1 0 auto;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#15171b;color:#c9cdd3;font-size:15px}
+#acc .seg button.on{background:var(--xp);color:#111;border-color:var(--xp)}
+.aCard{background:linear-gradient(180deg,#17191d,#121417);border:1px solid #262a31;border-radius:16px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.aTop{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:420px){.aTop{grid-template-columns:120px minmax(0,1fr)}}
+.ring{position:relative;aspect-ratio:1}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}.ring .bg{stroke:#262a31}.ring .fg{stroke:var(--xp);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px rgba(255,106,61,.55))}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.ring b{font-size:36px;line-height:1;color:#f4f5f7}.ring small{color:var(--dim);font-size:13px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kv div{background:#0f1113;border:1px solid #23262c;border-radius:10px;padding:8px 10px}
+.kv b{display:block;font-size:22px;line-height:1.1;color:#f1f2f4}.kv small{color:var(--dim);font-size:13px}
+.aH{margin:20px 0 10px;font-size:14px;letter-spacing:.12em;color:var(--xp)}
+.hl{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}.hl::-webkit-scrollbar{display:none}
+.hl .aCard{flex:0 0 min(78%,260px);scroll-snap-align:start;border-color:rgba(255,106,61,.35)}
+.hl small{display:block;font-size:12px;letter-spacing:.1em;color:var(--xp)}.hl b{display:block;font-size:20px;margin:4px 0 2px}.hl span{color:#c9cdd3;font-size:14px}
+.wrow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;padding:10px;margin-bottom:8px}
+.wrow .photo{aspect-ratio:752/240}.wrow b{font-size:17px}.wrow .nums{display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:4px}
+.abar{height:8px;border-radius:4px;background:#23262c;overflow:hidden;margin-top:6px}.abar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a5c,var(--xp));box-shadow:0 0 8px rgba(255,106,61,.6);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.wrow .pct{float:right;color:var(--xp);font-size:17px}
+#accD .photo{margin-bottom:12px}
+#trend{width:100%;height:190px;display:block}
+.tnote{color:#c9cdd3;font-size:14px;margin-top:6px}
+</style>
+<div id="acc" aria-label="Shot accuracy by weapon"></div>
 <!-- ================= SUMMARY ================= -->
 <style>
 #sum{position:fixed;inset:0;background:rgba(8,9,11,.82);display:grid;place-items:center;padding:16px;overflow-y:auto}
@@ -190,17 +237,111 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PREVIEW=!location.hostname.endsWith('github.io');
 
-// ---------- the arsenal: same hands and gun model, each with its own photo, sound and numbers ----------
-const GUNS=[
- {id:'m9',name:'Beretta M9',cal:'9mm',mag:15,body:20,head:50,delay:160,rel:1,snd:'m9',rate:1,brass:1,lvl:1},
- {id:'water',name:'Water Pistol',cal:'Tap water',mag:30,body:5,head:12,delay:100,rel:1.25,snd:'water',rate:1,brass:0,lvl:1,flash:'none',fun:1},
- {id:'glock',name:'Glock 17',cal:'9mm',mag:17,body:18,head:45,delay:130,rel:1.1,snd:'m9',rate:1.13,brass:1,lvl:2},
- {id:'capgun',name:'Cap Gun',cal:'Paper caps',mag:12,body:10,head:25,delay:170,rel:1.15,snd:'capgun',rate:1,brass:0,lvl:3,fun:1},
- {id:'r686',name:'S&W Model 686',cal:'.357 Magnum',mag:6,body:34,head:80,delay:300,rel:.85,snd:'r686',rate:1,brass:0,lvl:5},
- {id:'raygun',name:'Ray Gun',cal:'Plasma cell',mag:20,body:16,head:40,delay:120,rel:1,snd:'raygun',rate:1,brass:0,lvl:8,flash:'plasma',fun:1},
- {id:'m29',name:'S&W Model 29',cal:'.44 Magnum',mag:6,body:40,head:95,delay:340,rel:.82,snd:'m29',rate:1,brass:0,lvl:12,kick:1.6},
- {id:'deagle',name:'Desert Eagle',cal:'.50 AE',mag:7,body:45,head:100,delay:380,rel:.8,snd:'deagle',rate:1,brass:1,lvl:18,kick:2}
+// ---------- the arsenal: one 3D hands-and-gun model; every gun has its own number, photo, sound, stats and unlock level ----------
+// Calibre classes set the base numbers; each gun can override them.
+const K={
+ p22:{cal:'.22 LR',body:12,head:30,delay:110,rel:1.2,snd:'m9',rate:1.32,vol:.6,brass:1,type:'Pistols'},
+ p380:{cal:'.380 ACP',body:15,head:37,delay:135,rel:1.12,snd:'m9',rate:1.16,vol:.8,brass:1,type:'Pistols'},
+ p9:{cal:'9mm',body:20,head:50,delay:160,rel:1,snd:'m9',rate:1,brass:1,type:'Pistols'},
+ p918:{cal:'9×18mm',body:18,head:45,delay:150,rel:1.02,snd:'m9',rate:1.06,brass:1,type:'Pistols'},
+ p357s:{cal:'.357 SIG',body:23,head:56,delay:165,rel:.98,snd:'m9',rate:.94,brass:1,type:'Pistols'},
+ p40:{cal:'.40 S&W',body:24,head:58,delay:175,rel:.97,snd:'m9',rate:.9,brass:1,type:'Pistols'},
+ p45:{cal:'.45 ACP',body:27,head:64,delay:190,rel:.95,snd:'m9',rate:.8,lp:4200,brass:1,type:'Pistols'},
+ p10:{cal:'10mm Auto',body:29,head:68,delay:205,rel:.93,snd:'r686',rate:1.08,brass:1,type:'Pistols'},
+ p57:{cal:'5.7×28mm',body:17,head:46,delay:120,rel:1.05,snd:'m9',rate:1.2,brass:1,type:'Pistols'},
+ p762:{cal:'7.62×25mm',body:22,head:54,delay:160,rel:.95,snd:'m9',rate:1.08,brass:1,type:'Pistols'},
+ mp:{cal:'9mm',body:14,head:36,delay:70,rel:1,snd:'m9',rate:1.05,vol:.85,brass:1,auto:1,type:'Machine pistols'},
+ r38:{cal:'.38 Special',body:26,head:62,delay:260,rel:.9,snd:'r686',rate:1.12,brass:0,type:'Revolvers'},
+ r357:{cal:'.357 Magnum',body:34,head:80,delay:300,rel:.85,snd:'r686',rate:1,brass:0,type:'Revolvers'},
+ r45c:{cal:'.45 Colt',body:36,head:84,delay:330,rel:.8,snd:'m29',rate:1.08,brass:0,type:'Revolvers'},
+ r44:{cal:'.44 Magnum',body:40,head:95,delay:340,rel:.82,snd:'m29',rate:1,brass:0,type:'Revolvers'},
+ hc:{cal:'.454 Casull',body:48,head:105,delay:420,rel:.78,snd:'rifle2',rate:1,brass:0,kick:2,type:'Hand cannons'},
+ hc500:{cal:'.500 S&W',body:55,head:115,delay:480,rel:.75,snd:'deagle',rate:.88,brass:0,kick:2.4,type:'Hand cannons'},
+ hc50:{cal:'.50 AE',body:45,head:100,delay:380,rel:.8,snd:'deagle',rate:1,brass:1,type:'Hand cannons'},
+ bp:{cal:'Black powder',body:42,head:100,delay:900,rel:.6,snd:'deagle',rate:.78,lp:1600,brass:0,kick:1.8,type:'Classics'},
+ fun:{cal:'',body:5,head:12,delay:150,rel:1.1,snd:'capgun',rate:1,brass:0,fun:1,type:'Fun'}
+};
+// [id, name, class, magazine, unlock level, overrides]. Numbers 1–8 match the first photo set.
+const RAW=[
+ ['m9','Beretta M9','p9',15,1],
+ ['water','Water Pistol','fun',30,1,{cal:'Tap water',body:5,head:12,delay:100,rel:1.25,snd:'water',flash:'none'}],
+ ['glock','Glock 17','p9',17,2,{body:18,head:45,delay:130,rel:1.1,rate:1.13}],
+ ['capgun','Cap Gun','fun',12,3,{cal:'Paper caps',body:10,head:25,delay:170,rel:1.15,snd:'capgun'}],
+ ['r686','S&W Model 686','r357',6,5],
+ ['raygun','Ray Gun','fun',20,8,{cal:'Plasma cell',body:16,head:40,delay:120,rel:1,snd:'raygun',flash:'plasma'}],
+ ['m29','S&W Model 29','r44',6,12,{kick:1.6}],
+ ['deagle','Desert Eagle','hc50',7,18,{kick:2}],
+ ['mk4','Ruger Mark IV','p22',10,2],['p22','Walther P22','p22',10,3],['g19','Glock 19','p9',15,4],
+ ['finger','Finger Gun','fun',99,4,{cal:'Imagination',body:3,head:8,delay:120,snd:'pew',flash:'none'}],
+ ['mp9','Smith & Wesson M&P9','p9',17,5],['p320','SIG Sauer P320','p9',17,6],
+ ['foam','Foam Dart Blaster','fun',12,6,{cal:'Foam darts',body:4,head:10,delay:220,snd:'thwip',flash:'none'}],
+ ['g2c','Taurus G2C','p9',12,7],['sec9','Ruger Security-9','p9',15,7],['ppk','Walther PPK','p380',7,8],
+ ['xd9','Springfield XD-9','p9',16,9],['lcp','Ruger LCP','p380',6,9],['92fs','Beretta 92FS','p9',15,10],
+ ['paint','Paintball Pistol','fun',10,10,{cal:'.68 paint',body:9,head:22,delay:180,snd:'pop',flash:'none'}],
+ ['m10','S&W Model 10','r38',6,11],['tp9','Canik TP9','p9',18,11],['bodyguard','S&W Bodyguard 380','p380',6,11],
+ ['g26','Glock 26','p9',10,12],['p365','SIG Sauer P365','p9',10,13],['buck','Browning Buck Mark','p22',10,13],['m642','S&W Model 642','r38',5,13],
+ ['m1911','Colt M1911A1','p45',7,14],
+ ['rubber','Rubber Band Gun','fun',6,14,{cal:'Rubber bands',body:3,head:9,delay:300,snd:'twang',flash:'none'}],
+ ['g22','Glock 22','p40',15,15],['dspec','Colt Detective Special','r38',6,15],['cz75','CZ 75','p9',16,16],['p238','SIG Sauer P238','p380',6,16],
+ ['vp9','Heckler & Koch VP9','p9',17,17],
+ ['flare','Flare Gun','fun',1,17,{cal:'12-gauge flare',body:35,head:60,delay:600,rel:.9,snd:'rifle2',rate:.7,lp:1200,flash:'flare'}],
+ ['hellcat','Springfield Hellcat','p9',11,18],['ppq','Walther PPQ','p9',15,19],['bobcat','Beretta 21A Bobcat','p22',7,19],['lcr','Ruger LCR','r38',5,19],
+ ['g34','Glock 34','p9',17,20],['sp101','Ruger SP101','r357',5,20],
+ ['laser','Laser Pistol','fun',25,20,{cal:'Energy cell',body:15,head:38,delay:110,snd:'laser',flash:'plasma'}],
+ ['mp40','Smith & Wesson M&P40','p40',15,21],['gp100','Ruger GP100','r357',6,21],['p226','SIG Sauer P226','p9',15,22],['cobra','Colt Cobra','r38',6,22],
+ ['nail','Nail Gun','fun',40,22,{cal:'16d nails',body:10,head:26,delay:120,snd:'nail',flash:'none'}],
+ ['p99','Walther P99','p9',15,23],['kimber','Kimber Custom II','p45',7,23],['fn509','FN 509','p9',17,24],['m19','S&W Model 19','r357',6,24],
+ ['g21','Glock 21','p45',13,25],
+ ['confetti','Confetti Popper','fun',3,25,{cal:'Party grade',body:2,head:5,delay:400,snd:'capgun2',rate:.7,flash:'none'}],
+ ['usp','Heckler & Koch USP','p40',13,26],['px4','Beretta Px4 Storm','p40',14,26],['shield','Smith & Wesson Shield','p9',8,27],['g23','Glock 23','p40',13,27],
+ ['apx','Beretta APX','p9',17,28],
+ ['wcannon','Water Cannon','fun',40,28,{cal:'Pond water',body:7,head:15,delay:90,snd:'water2',flash:'none'}],
+ ['p10c','CZ P-10 C','p9',15,29],['bhawk','Ruger Blackhawk','r45c',6,29],['hipower','Browning Hi-Power','p9',13,30],['g45','Glock 45','p9',17,30],
+ ['luger','Luger P08','p9',8,30,{type:'Classics'}],['p229','SIG Sauer P229','p357s',12,31],['p38','Walther P38','p9',8,31,{type:'Classics'}],
+ ['p30','Heckler & Koch P30','p9',15,32],['makarov','Makarov PM','p918',8,32,{type:'Classics'}],['pdp','Walther PDP','p9',18,33],
+ ['tt33','Tokarev TT-33','p762',8,33,{type:'Classics'}],['m17','SIG Sauer M17','p9',17,34],['nambu','Nambu Type 14','p918',8,34,{cal:'8mm Nambu',type:'Classics'}],
+ ['python','Colt Python','r357',6,35],['g20','Glock 20','p10',15,35],['fiveseven','FN Five-seveN','p57',20,36],
+ ['webley','Webley Mk VI','r45c',6,36,{cal:'.455 Webley',type:'Classics'}],['p220','SIG Sauer P220','p45',8,37],
+ ['nagant','Nagant M1895','r38',7,37,{cal:'7.62×38mmR',type:'Classics'}],['hk45','Heckler & Koch HK45','p45',10,38],
+ ['plasma','Plasma Blaster','fun',18,38,{cal:'Plasma core',body:22,head:52,delay:160,snd:'blaster1',flash:'plasma'}],
+ ['r57','Ruger-57','p57',20,39],['c96','Mauser C96','p762',10,39,{cal:'7.63×25mm',type:'Classics'}],
+ ['delta','Colt Delta Elite','p10',8,40],['m327','S&W Model 327','r357',8,40],
+ ['derringer','Remington Derringer','r38',2,40,{cal:'.41 Rimfire',type:'Classics'}],
+ ['type54','Type 54','p762',8,41,{type:'Classics'}],['sw1006','Smith & Wesson 1006','p10',9,42],['saa','Colt Single Action Army','r45c',6,42,{type:'Classics'}],
+ ['cz97','CZ 97 B','p45',10,43],['shadow2','CZ Shadow 2','p9',19,44],['rhino','Chiapas Rhino','r357',6,44],
+ ['m1917','S&W Model 1917','r45c',6,45,{cal:'.45 ACP',type:'Classics'}],
+ ['rangeoff','Springfield Range Officer','p45',8,46],['flint','Flintlock Pistol','bp',1,46],['g40','Glock 40','p10',15,47],
+ ['anaconda','Colt Anaconda','r44',6,48],['g18','Glock 18','mp',19,48],['p210','SIG P210','p9',8,49],
+ ['de44','Desert Eagle .44','hc50',8,50,{cal:'.44 Magnum',body:42,head:96}],['b93r','Beretta 93R','mp',20,50],
+ ['judge','Taurus Judge','r45c',5,52,{cal:'.410 / .45 Colt',body:44,head:90,snd:'deagle',rate:.92,lp:2500}],
+ ['pepper','Pepperbox Pistol','bp',6,52,{cal:'.31 Percussion',delay:500}],['mk23','Heckler & Koch Mk23','p45',12,54],
+ ['redhawk','Ruger Super Redhawk','hc',6,55],['muzi','Micro Uzi','mp',20,55],['mateba','Mateba Autorevolver','r357',6,58,{delay:220}],
+ ['skorpion','Škorpion vz. 61','mp',20,58,{cal:'.32 ACP',body:12,head:32,delay:60}],['m460','S&W Model 460','hc',5,61,{cal:'.460 S&W'}],
+ ['walker','Colt Walker','bp',6,61,{cal:'.44 Percussion',delay:700}],['stechkin','Stechkin APS','mp',20,64,{cal:'9×18mm'}],
+ ['lemat','LeMat Revolver','bp',9,64,{cal:'.42 Percussion',delay:600}],['automag','AutoMag','hc',7,68,{cal:'.44 AMP',body:44,head:98}],
+ ['mac11','MAC-11','mp',32,68,{cal:'.380 ACP',body:11,head:30,delay:55}],['m500','S&W Model 500','hc500',5,72],
+ ['gold','Gold Desert Eagle','hc50',7,88,{body:50,head:110,delay:360,rate:.95,kick:2}]
 ];
+const HAS_PHOTO=new Set(['m9','water','glock','capgun','r686','raygun','m29','deagle']);
+const GUNS=RAW.map(([id,name,k,mag,l,o={}],i)=>{
+ const g={...K[k],id,name,mag,cls:k,no:i+1,lvl:l>18?Math.round(18+(l-18)*.6):l,...o};
+ if(i>=8&&!o.delay){const t=(i*37)%9-4;g.delay=Math.max(50,g.delay+t*4);g.rate=+(g.rate*(1+t*.012)).toFixed(3);g.body+=t%3}
+ g.style=k==='fun'?'fun':k==='bp'?'flint':k==='mp'?'mp':/^r|^hc$|^hc500$/.test(k)?'rev':'pistol';
+ return g});
+const TYPES=['Pistols','Revolvers','Hand cannons','Machine pistols','Classics','Fun'];
+// Guns still waiting for a photo get a drawn stand-in in the same dark style.
+function sil(g,u){
+ const st=`<linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6ea"/><stop offset=".55" stop-color="#8d939c"/><stop offset="1" stop-color="#4b4f56"/></linearGradient>`,dk='#3a3d44';
+ let d;
+ if(g.style==='rev'){const L=g.cls==='hc'||g.cls==='hc500'?120:g.cls==='r38'?250:190;
+  d=`<rect x="${L}" y="70" width="${440-L}" height="32" rx="6" fill="url(#${u}s)"/><rect x="${L}" y="63" width="${440-L}" height="9" fill="#c9cdd2"/><rect x="420" y="56" width="110" height="72" rx="14" fill="url(#${u}s)"/><path d="M440 66V118M462 62V122M484 62V122M506 66V118" stroke="#5d626a" stroke-width="4"/><path d="M510 58H600Q620 58 626 80L640 122H520Z" fill="url(#${u}s)"/><path d="M600 60L632 36L642 46L620 72Z" fill="#6b7078"/><path d="M500 126Q505 172 548 172H562V126" fill="none" stroke="${dk}" stroke-width="10"/><path d="M560 118H652Q668 124 662 150L632 236H562Q546 236 549 220Z" fill="#5a321a"/>`}
+ else if(g.style==='flint'){d=`<rect x="150" y="84" width="330" height="22" rx="10" fill="url(#${u}s)"/><path d="M440 78H560Q590 80 600 110L640 222Q644 236 628 236H592Q578 236 572 220L540 140H440Z" fill="#6b3b1e"/><path d="M520 60L552 40L562 48L540 78Z" fill="#8d939c"/><path d="M470 110Q474 150 508 150H520V112" fill="none" stroke="#a88a3c" stroke-width="8"/>`}
+ else if(g.style==='fun'){const c=['#3ecf4c','#ff8a1c','#2f9bff','#ff3b6b','#b04bff'][g.no%5];
+  d=`<path d="M220 70Q240 40 330 40H520Q590 40 600 90Q604 120 560 130H300Q230 130 220 100Z" fill="${c}"/><circle cx="200" cy="85" r="26" fill="${c}" opacity=".8"/><rect x="170" y="74" width="40" height="22" rx="10" fill="#f2f3f5" opacity=".85"/><path d="M430 128H510L490 220Q486 234 470 234H430Q414 234 418 218Z" fill="${c}"/><path d="M360 132Q364 170 400 170H420V132" fill="none" stroke="#f2f3f5" stroke-width="9" opacity=".8"/><path d="M300 56H520" stroke="#fff" stroke-width="6" opacity=".35"/>`}
+ else{const big=g.cls==='hc50'?1:0,y=big?32:40,h=big?74:62;
+  d=`<path d="M232 100H340L314 228Q310 238 296 238H222Q206 238 210 222Z" fill="${dk}"/>${g.style==='mp'?`<rect x="246" y="196" width="50" height="44" fill="#141518"/>`:''}<rect x="330" y="${y+h}" width="234" height="22" fill="${dk}"/><path d="M332 ${y+h+22}Q338 ${y+h+64} 382 ${y+h+64}H402Q420 ${y+h+64} 420 ${y+h+38}V${y+h+22}" fill="none" stroke="${dk}" stroke-width="10"/><rect x="${big?170:198}" y="${y}" width="${big?410:382}" height="${h}" rx="8" fill="url(#${u}s)"/><rect x="430" y="${y+12}" width="74" height="${h*.28}" rx="3" fill="#2a2c31"/><path d="M222 ${y+8}V${y+h-8}M234 ${y+8}V${y+h-8}M246 ${y+8}V${y+h-8}M258 ${y+8}V${y+h-8}M270 ${y+8}V${y+h-8}" stroke="#5d626a" stroke-width="4"/><path d="M${big?170:198} ${y+2}H${big?580:580}" stroke="#fff" stroke-width="2.5" opacity=".6"/>`}
+ return`<svg viewBox="0 0 752 240" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block"><defs>${st}<radialGradient id="${u}b" cx=".55" cy=".45" r=".7"><stop offset="0" stop-color="#26282d"/><stop offset="1" stop-color="#0b0b0d"/></radialGradient></defs><rect width="752" height="240" fill="url(#${u}b)"/>${d}<text x="26" y="190" font-family="Rajdhani,sans-serif" font-weight="700" font-size="30" fill="#fff">${g.no}. ${esc(g.name.toUpperCase())}</text><text x="56" y="218" font-family="Rajdhani,sans-serif" font-weight="600" font-size="20" fill="#b9bdc4">${esc(g.cal.toUpperCase())} — LEVEL ${g.lvl}</text></svg>`}
+const pic=(g,u)=>HAS_PHOTO.has(g.id)?`<img src="assets/guns/${g.id}.jpg" alt="${esc(g.name)}" loading="lazy">`:sil(g,u+g.id);
 const G=id=>GUNS.find(g=>g.id===id)||GUNS[0];
 const CRED={m9:["M9-pistolet.jpg","Public domain","","https://commons.wikimedia.org/wiki/File:M9-pistolet.jpg"],glock:["Glock 17 Gen 5 Gun white bg crop.png","CC BY 2.0","Tony Webster, LeoPavouk","https://commons.wikimedia.org/wiki/File:Glock_17_Gen_5_Gun_white_bg_crop.png"],r686:["Smith and Wesson 686.jpg","Public domain","U.S. ATF","https://commons.wikimedia.org/wiki/File:Smith_and_Wesson_686.jpg"],deagle:["Desert Eagle .50 AE, Prague","CC BY-SA 4.0","Ank Kumar","https://commons.wikimedia.org/wiki/File:2014-_Desert_Eagle_.50_Action_Express_Semi-Automatic_Pistol,_Prague,_Czech_Republic_(_Ank_Kumar_)_04.jpg"],m29:["Smith & Wesson Model 29 retouched.jpg","CC BY-SA 3.0","Kaltduscher","https://commons.wikimedia.org/wiki/File:Smith_%26_Wesson_Model_29_retouched.jpg"],raygun:["Space Pilot X Ray Gun made by Taiyo.jpg","CC BY 2.0","Joost J. Bakker","https://commons.wikimedia.org/wiki/File:Space_Pilot_X_Ray_Gun_made_by_Taiyo.jpg"],water:["Toy water pistol","CC BY 2.0","Creative Tools","https://commons.wikimedia.org/wiki/File:CreativeTools.se_-_PackshotCreator_-_Toy_water_pistol_(4340304099).jpg"],capgun:["Toy gun (AM 1996.165.61).jpg","CC BY 4.0","Auckland Museum","https://commons.wikimedia.org/wiki/File:Toy_gun_(AM_1996.165.61).jpg"]};
 
@@ -214,14 +355,18 @@ function rank(x){let i=0;while(i+1<RANKS.length&&x>=RANKS[i+1][0])i++;const lo=R
 
 const KEY='sidearm.v1';
 const fresh=()=>({xp:0,equip:'m9',st:{matches:0,wins:0,losses:0,kills:0,deaths:0,shots:0,hits:0,heads:0,reloads:0,dealt:0,taken:0,time:0,best:0,streak:0},gun:{},hist:[]});
-function sample(){ // preview only: a few days of play so every screen has something in it
- const d=fresh(),now=Date.now(),day=864e5;
- const rows=[['m9',1,14,22,5,-2.9],['water',0,9,25,2,-2.8],['m9',1,11,18,4,-2.2],['glock',1,12,19,3,-1.9],['capgun',0,6,14,1,-1.2],['glock',1,13,17,6,-.9],['r686',1,5,7,3,-.3],['r686',0,4,9,1,-.1]];
- for(const[g,w,h,s,hd,t]of rows){const gun=G(g),x=h*10+hd*15+(w?250:40)+(h/s>=.5?Math.round(h/s*100):0),dl=Math.min(100+(w?0:0),h*gun.body+hd*(gun.head-gun.body));
-  d.hist.unshift({t:now+t*day,gun:g,win:w,hits:h,shots:s,heads:hd,xp:x,dealt:w?100:Math.min(95,dl),taken:w?40+h*2:100,dur:70+h*6,reloads:Math.floor(s/gun.mag)});
-  d.xp+=x;const st=d.st;st.matches++;w?st.wins++:st.losses++;st.kills+=w;st.deaths+=1-w;st.shots+=s;st.hits+=h;st.heads+=hd;st.reloads+=Math.floor(s/gun.mag);st.dealt+=w?100:dl;st.taken+=w?50:100;st.time+=70+h*6;
-  const m=d.gun[g]||(d.gun[g]={xp:0,shots:0,hits:0,heads:0,kills:0,matches:0});m.xp+=x;m.shots+=s;m.hits+=h;m.heads+=hd;m.kills+=w;m.matches++}
- d.st.best=3;d.equip='glock';return d}
+function sample(){ // preview only: five weeks of play so every screen and chart has data
+ const d=fresh(),now=Date.now(),day=864e5;let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const plan=[['m9',13,.44,.68],['glock',10,.40,.61],['water',5,.56,.57],['capgun',4,.42,.45],['r686',7,.33,.55]],ms=[];
+ for(const[g,n,a0,a1]of plan)for(let i=0;i<n;i++){const gun=G(g),acc=Math.min(.95,Math.max(.12,a0+(a1-a0)*i/(n-1)+(rnd()-.5)*.14)),
+  s=gun.mag<=7?8+Math.floor(rnd()*9):14+Math.floor(rnd()*17),h=Math.round(s*acc),hd=Math.round(h*(.15+rnd()*.22)),w=+(acc+rnd()*.3>.62);
+  ms.push({t:now-(34-34*(i+.5)/n)*day-rnd()*day*.6,gun:g,win:w,hits:h,shots:s,heads:hd})}
+ ms.sort((x,y)=>x.t-y.t);
+ for(const m of ms){const gun=G(m.gun),x=m.hits*10+m.heads*15+(m.win?250:40)+(m.hits/m.shots>=.5?Math.round(m.hits/m.shots*100):0),rl=Math.floor(m.shots/gun.mag),dl=m.win?100:Math.min(95,m.hits*gun.body);
+  d.hist.unshift({...m,xp:x,dealt:dl,taken:m.win?30+Math.floor(rnd()*60):100,dur:60+m.shots*4,reloads:rl});
+  d.xp+=x;const st=d.st;st.matches++;m.win?st.wins++:st.losses++;st.kills+=m.win;st.deaths+=1-m.win;st.shots+=m.shots;st.hits+=m.hits;st.heads+=m.heads;st.reloads+=rl;st.dealt+=dl;st.taken+=m.win?50:100;st.time+=60+m.shots*4;st.streak=m.win?st.streak+1:0;st.best=Math.max(st.best,st.streak);
+  const g=d.gun[m.gun]||(d.gun[m.gun]={xp:0,shots:0,hits:0,heads:0,kills:0,matches:0});g.xp+=x;g.shots+=m.shots;g.hits+=m.hits;g.heads+=m.heads;g.kills+=m.win;g.matches++}
+ d.equip='glock';return d}
 let D;
 try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 if(!D)D=window.claude?.hot?.data?.D||(PREVIEW?sample():fresh());
@@ -231,20 +376,30 @@ save();
 // ---------- sound: real recordings, loaded once ----------
 let ac=null;const BUF={};
 const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.state==='suspended'&&ac.resume()}catch(e){}return ac};
-const SFX=['m9','r686','deagle','m29','raygun','water','capgun','brass1','brass2','brass3','magin','magout','rack','dry'];
+const SFX=['m9','r686','deagle','m29','raygun','water','capgun','blaster1','capgun2','water2','rifle2','brass1','brass2','brass3','magin','magout','rack','dry'];
 async function loadSfx(){if(!audio())return;for(const n of SFX){if(BUF[n])continue;try{const r=await fetch('assets/sfx/'+n+'.mp3');BUF[n]=await ac.decodeAudioData(await r.arrayBuffer())}catch(e){}}}
-function play(n,{vol=1,rate=1,lp=0,delay=0}={}){const a=audio(),b=BUF[n];if(!a||!b)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;
+const SYN={ // fun guns with no recording get a made-up sound
+ pew:(a,t,v)=>sweep(a,t,'square',1500,180,.2,.22*v),
+ laser:(a,t,v)=>{sweep(a,t,'sawtooth',2600,240,.14,.16*v);sweep(a,t,'square',1300,120,.16,.1*v)},
+ thwip:(a,t,v)=>{burst(a,t,'bandpass',1800,.09,.6*v);sweep(a,t,'sine',260,120,.07,.3*v)},
+ pop:(a,t,v)=>{burst(a,t,'lowpass',900,.08,1*v);sweep(a,t,'sine',160,60,.09,.5*v)},
+ twang:(a,t,v)=>{sweep(a,t,'triangle',420,180,.35,.3*v);sweep(a,t,'sine',840,300,.2,.1*v)},
+ nail:(a,t,v)=>{burst(a,t,'highpass',3000,.04,.7*v);sweep(a,t,'sine',110,50,.14,.6*v)}
+};
+function sweep(a,t,type,f0,f1,d,v){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function burst(a,t,type,f,d,v){const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=b;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(g).connect(a.destination);s.start(t)}
+function play(n,{vol=1,rate=1,lp=0,delay=0}={}){const a=audio(),b=BUF[n];if(a&&!b&&SYN[n])return SYN[n](a,a.currentTime+delay,vol);if(!a||!b)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;
  let node=s;if(lp){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;node.connect(f);node=f}node.connect(g).connect(a.destination);s.start(a.currentTime+delay)}
 function blip(f,d,v=.25,type='square'){const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 addEventListener('pointerdown',()=>{audio();loadSfx()},{once:true,capture:true});
 
 // ================= HOME =================
-let tab='load';
+let tab='load',filt='All';
 function hero(){
  const g=G(D.equip),m=D.gun[g.id]||{xp:0,hits:0,shots:0,kills:0},r=rank(m.xp);
  const spec=(l,v,max,txt)=>`<div class="spec"><span>${l}</span><div class="meter"><i style="width:${Math.min(100,v/max*100)}%"></i></div><span>${txt}</span></div>`;
- $('hero').innerHTML=`<div class="photo"><img src="assets/guns/${g.id}.jpg" alt="${esc(g.name)}"></div>
- <div><h2>${esc(g.name)}</h2><div class="cal">${esc(g.cal)}${g.fun?' · <span class="tag">Fun gun</span>':''}</div>
+ $('hero').innerHTML=`<div class="photo">${pic(g,'h')}</div>
+ <div><h2>${esc(g.name)}</h2><div class="cal">#${g.no} · ${esc(g.cal)} · ${esc(g.type)}${g.fun?' · <span class="tag">Fun gun</span>':''}${g.auto?' · <span class="tag">Full auto</span>':''}</div>
  ${spec('Damage',g.body,45,g.body)}${spec('Headshot',g.head,100,g.head)}${spec('Fire rate',1000/g.delay,10,Math.round(60000/g.delay))}${spec('Magazine',g.mag,30,g.mag)}${spec('Reload',g.rel,1.3,g.rel.toFixed(2)+'×')}
  <div class="mast"><span>Mastery: <b>${r.name}</b></span><span>${m.kills} kills · ${m.shots?Math.round(m.hits/m.shots*100):0}% acc</span></div><div class="mast meter"><i style="width:${r.pct*100}%"></i></div>
  <div class="row"><button class="play" id="goPrac">Play</button><button class="ghost" id="test">Test fire</button><button class="ghost" disabled>Duel · next update</button></div></div>`;
@@ -255,13 +410,15 @@ function pane(){
  const L=levelOf(D.xp).L,st=D.st,acc=st.shots?Math.round(st.hits/st.shots*100):0;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  if(tab==='load'){
-  $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample career so you can see every screen</div>':'')+'<div id="guns">'+GUNS.map(g=>{const m=D.gun[g.id]||{xp:0},r=rank(m.xp),locked=L<g.lvl;
-   return`<button class="gun${D.equip===g.id?' on':''}" data-g="${g.id}"><div class="photo"><img src="assets/guns/${g.id}.jpg" alt="" loading="lazy"></div><b>${esc(g.name)}</b><small><span>${esc(g.cal)}</span><span>${r.name}</span></small>${g.fun?'<span class="tag">Fun gun</span>':''}${locked?`<span class="lock">Unlocks at level ${g.lvl}</span>`:''}</button>`}).join('')+'</div>';
+  const own=GUNS.filter(g=>L>=g.lvl).length,list=GUNS.filter(g=>filt==='All'||(filt==='Owned'?L>=g.lvl:g.type===filt));
+  $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample career so you can see every screen</div>':'')+`<div class="chips">${['All','Owned',...TYPES].map(t=>`<button data-f="${t}" class="${filt===t?'on':''}">${t}</button>`).join('')}</div><div class="owned">Owned ${own} of ${GUNS.length}</div>`+'<div id="guns">'+list.map(g=>{const m=D.gun[g.id]||{xp:0},r=rank(m.xp),locked=L<g.lvl;
+   return`<button class="gun${D.equip===g.id?' on':''}" data-g="${g.id}"><div class="photo">${pic(g,'c')}</div><b>${esc(g.name)}</b><small><span>${esc(g.cal)}</span><span>${locked?'Level '+g.lvl:r.name}</span></small>${g.fun?'<span class="tag">Fun gun</span>':g.auto?'<span class="tag">Full auto</span>':''}${locked?`<span class="lock">Unlocks at level ${g.lvl}</span>`:''}</button>`}).join('')+'</div>';
+  document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;pane()});
   document.querySelectorAll('.gun').forEach(b=>b.onclick=()=>{const g=G(b.dataset.g);if(levelOf(D.xp).L<g.lvl)return;D.equip=g.id;save();render();audio();loadSfx().then(()=>shotSound(g))});
  }else if(tab==='stats'){
   const t=(v,l)=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`,mins=Math.round(st.time/60);
   const fav=Object.entries(D.gun).sort((a,b)=>b[1].matches-a[1].matches)[0];
-  $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample career</div>':'')+`<div id="statsT">${t(st.matches,'Matches')}${t(st.wins+'–'+st.losses,'Wins – losses')}${t(st.kills,'Kills')}${t(st.deaths,'Deaths')}${t((st.kills/Math.max(1,st.deaths)).toFixed(2),'K/D')}${t(st.shots,'Bullets fired')}${t(st.hits,'Hits')}${t(acc+'%','Accuracy')}${t(st.heads,'Headshots')}${t((st.hits?Math.round(st.heads/st.hits*100):0)+'%','Headshot rate')}${t(st.reloads,'Reloads')}${t(st.dealt,'Damage dealt')}${t(st.taken,'Damage taken')}${t(st.best,'Best win streak')}${t(mins+' min','Time in matches')}${t(fav?esc(G(fav[0]).name):'—','Favorite gun')}</div>
+  $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample career</div>':'')+`<button id="accGo" class="accGo"><span><small>Analytics</small><b>Shot accuracy by weapon</b></span><span class="accPct">${acc}%</span><span aria-hidden="true">›</span></button><div id="statsT">${t(st.matches,'Matches')}${t(st.wins+'–'+st.losses,'Wins – losses')}${t(st.kills,'Kills')}${t(st.deaths,'Deaths')}${t((st.kills/Math.max(1,st.deaths)).toFixed(2),'K/D')}${t(st.shots,'Bullets fired')}${t(st.hits,'Hits')}${t(acc+'%','Accuracy')}${t(st.heads,'Headshots')}${t((st.hits?Math.round(st.heads/st.hits*100):0)+'%','Headshot rate')}${t(st.reloads,'Reloads')}${t(st.dealt,'Damage dealt')}${t(st.taken,'Damage taken')}${t(st.best,'Best win streak')}${t(mins+' min','Time in matches')}${t(fav?esc(G(fav[0]).name):'—','Favorite gun')}</div>
   <table class="stack"><thead><tr><th>Gun</th><th>Matches</th><th>Kills</th><th>Shots</th><th>Accuracy</th><th>Headshots</th><th>Mastery</th></tr></thead><tbody>${GUNS.filter(g=>D.gun[g.id]).map(g=>{const m=D.gun[g.id];return`<tr><td>${esc(g.name)}</td><td>${m.matches}</td><td>${m.kills}</td><td>${m.shots}</td><td>${m.shots?Math.round(m.hits/m.shots*100):0}%</td><td>${m.heads}</td><td>${rank(m.xp).name}</td></tr>`}).join('')||'<tr><td colspan="7">No matches yet</td></tr>'}</tbody></table>`;
  }else{
   const f=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
@@ -270,7 +427,75 @@ function pane(){
 }
 function render(){lvl();hero();pane()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;pane()});
-$('credits').innerHTML=`<p>3D hands and pistol: “FPS pistol animations” by <a href="https://sketchfab.com/3d-models/fps-pistol-animations-0d7a343dcb6f401197a73c91aee93f6d">Cransh</a> (hands “FP Arms” by bumstrum, pistol by raimeiyonke), <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, textures resized.</p><p>Gunshots, reloads and casings: <a href="https://bigsoundbank.com">BigSoundBank.com</a> by Joseph Sardin, CC0, trimmed.</p><p>Gun photos from Wikimedia Commons:</p><ul>${GUNS.map(g=>{const c=CRED[g.id];return`<li>${esc(g.name)}: <a href="${c[3]}">${esc(c[0])}</a>${c[2]?' by '+esc(c[2]):''}, ${esc(c[1])}</li>`}).join('')}</ul>`;
+$('pane').addEventListener('click',e=>{if(e.target.closest('#accGo'))openAcc()});
+$('credits').innerHTML=`<p>3D hands and pistol: “FPS pistol animations” by <a href="https://sketchfab.com/3d-models/fps-pistol-animations-0d7a343dcb6f401197a73c91aee93f6d">Cransh</a> (hands “FP Arms” by bumstrum, pistol by raimeiyonke), <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, textures resized.</p><p>Gunshots, reloads and casings: <a href="https://bigsoundbank.com">BigSoundBank.com</a> by Joseph Sardin, CC0, trimmed.</p><p>Gun photos: Gippetto315.</p>`;
+
+// ================= SHOT ACCURACY BY WEAPON =================
+// Accuracy = hits ÷ shots × 100. "All time" uses each gun's lifetime totals; date ranges use the saved match history.
+let aRange='all',aGun=null;
+const pct=(h,s)=>s?Math.round(h/s*1000)/10:null,fmt=v=>v==null?'—':(Math.round(v*10)/10)+'%';
+function aData(){
+ const now=Date.now(),from={all:0,'7':now-7*864e5,'30':now-30*864e5,year:new Date(new Date().getFullYear(),0,1).getTime()}[aRange];
+ const hist=D.hist.filter(h=>h.t>=from).sort((a,b)=>a.t-b.t),per={};
+ for(const h of hist){const p=per[h.gun]||(per[h.gun]={shots:0,hits:0,heads:0,matches:0,series:[]});p.shots+=h.shots;p.hits+=h.hits;p.heads+=h.heads;p.matches++;p.series.push(h)}
+ if(aRange==='all')for(const[id,m]of Object.entries(D.gun)){const p=per[id]||(per[id]={series:[]});Object.assign(p,{shots:m.shots,hits:m.hits,heads:m.heads,matches:m.matches})}
+ return{hist,per}}
+function aHighlights(per,hist){
+ const e=Object.entries(per).filter(([,p])=>p.shots),acc=([,p])=>p.hits/p.shots;
+ const qual=e.filter(([,p])=>p.shots>=20),best=qual.sort((a,b)=>acc(b)-acc(a))[0];
+ const used=[...e].sort((a,b)=>b[1].shots-a[1].shots)[0];
+ const imp=e.filter(([,p])=>p.series.length>=6).map(([id,p])=>{const f=p.series.slice(0,3),l=p.series.slice(-3),w=x=>x.reduce((a,h)=>a+h.hits,0)/Math.max(1,x.reduce((a,h)=>a+h.shots,0));return[id,(w(l)-w(f))*100]}).sort((a,b)=>b[1]-a[1])[0];
+ const hs=e.filter(([,p])=>p.hits>=10).sort((a,b)=>b[1].heads/b[1].hits-a[1].heads/a[1].hits)[0];
+ const pb=hist.filter(h=>h.shots>=8).sort((a,b)=>b.hits/b.shots-a.hits/a.shots)[0];
+ return{best,used,imp,hs,pb}}
+function openAcc(){aGun=null;renderAcc();requestAnimationFrame(()=>$('acc').classList.add('on'))}
+function renderAcc(){
+ const{hist,per}=aData(),L=levelOf(D.xp).L,el=$('acc');
+ const tot=Object.values(per).reduce((a,p)=>({s:a.s+p.shots,h:a.h+p.hits}),{s:0,h:0}),acc=pct(tot.h,tot.s),H=aHighlights(per,hist);
+ const seg=`<div class="seg">${[['all','All time'],['7','Last 7 days'],['30','Last 30 days'],['year','This year']].map(([k,l])=>`<button data-r="${k}" class="${aRange===k?'on':''}">${l}</button>`).join('')}</div>`;
+ if(aGun){renderGun(per[aGun]||{shots:0,hits:0,heads:0,matches:0,series:[]},seg);return}
+ const owned=GUNS.filter(g=>L>=g.lvl||per[g.id]?.shots).map(g=>({g,p:per[g.id]||{shots:0,hits:0,heads:0,matches:0,series:[]}}));
+ owned.sort((a,b)=>(b.p.shots?b.p.hits/b.p.shots:-1)-(a.p.shots?a.p.hits/a.p.shots:-1));
+ const nm=x=>x?esc(G(x[0]).name):'—',card=(t,n,sub)=>`<div class="aCard"><small>${t}</small><b>${n}</b><span>${sub}</span></div>`;
+ el.innerHTML=`<div class="hd"><button id="aBack" aria-label="Back">‹</button><h2>SHOT ACCURACY BY WEAPON</h2></div>${PREVIEW?'<div class="sample">Sample career</div>':''}${seg}
+ <div class="aCard aTop">${ring(acc,'Overall')}<div class="kv"><div><b>${tot.s.toLocaleString()}</b><small>Shots fired</small></div><div><b>${tot.h.toLocaleString()}</b><small>Shots hit</small></div><div><b>${(tot.s-tot.h).toLocaleString()}</b><small>Shots missed</small></div><div><b style="font-size:17px">${nm(H.best)}</b><small>Best weapon</small></div><div style="grid-column:1/-1"><b style="font-size:17px">${nm(H.used)}</b><small>Most used</small></div></div></div>
+ <div class="aH">PERFORMANCE HIGHLIGHTS</div><div class="hl">
+ ${card('MOST ACCURATE WEAPON',nm(H.best),H.best?fmt(pct(H.best[1].hits,H.best[1].shots))+' over '+H.best[1].shots+' shots':'Fire 20 shots with a gun to qualify')}
+ ${card('MOST USED WEAPON',nm(H.used),H.used?H.used[1].shots+' shots · '+H.used[1].matches+' matches':'No shots yet')}
+ ${card('MOST IMPROVED WEAPON',nm(H.imp),H.imp?(H.imp[1]>=0?'Up ':'Down ')+Math.abs(Math.round(H.imp[1]))+' points, last 3 vs first 3 matches':'Play 6 matches with a gun to see this')}
+ ${card('HIGHEST HEADSHOT ACCURACY',nm(H.hs),H.hs?fmt(pct(H.hs[1].heads,H.hs[1].hits))+' of hits were headshots':'Land 10 hits with a gun to qualify')}
+ ${card('PERSONAL BEST ACCURACY',H.pb?fmt(pct(H.pb.hits,H.pb.shots)):'—',H.pb?esc(G(H.pb.gun).name)+' · '+H.pb.hits+'/'+H.pb.shots+' · '+new Date(H.pb.t).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'One match with 8+ shots')}
+ </div>
+ <div class="aH">WEAPON ACCURACY COMPARISON</div>
+ ${owned.map(({g,p})=>`<button class="aCard wrow" data-w="${g.id}"><div class="photo">${pic(g,'a')}</div><div><b>${esc(g.name)}</b><span class="pct">${p.shots?fmt(pct(p.hits,p.shots)):''}</span>${p.shots?`<div class="abar"><i data-w="${pct(p.hits,p.shots)}"></i></div><div class="nums"><span>${p.shots} fired</span><span>${p.hits} hit</span><span>${p.shots-p.hits} missed</span></div>`:'<div class="nums"><span>No shots yet</span></div>'}</div></button>`).join('')}`;
+ wireAcc()}
+function ring(v,label){const C=2*Math.PI*44;return`<div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-o="${C*(1-(v||0)/100)}"/></svg><div><b>${v==null?'—':Math.round(v)+'%'}</b><small>${label}</small></div></div>`}
+function wireAcc(){
+ const el=$('acc');el.querySelector('#aBack').onclick=()=>{if(aGun){aGun=null;renderAcc()}else el.classList.remove('on')};
+ el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{aRange=b.dataset.r;renderAcc()});
+ el.querySelectorAll('.wrow').forEach(b=>b.onclick=()=>{aGun=b.dataset.w;renderAcc();el.scrollTop=0});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{el.querySelectorAll('.abar i').forEach(i=>i.style.width=i.dataset.w+'%');el.querySelectorAll('.ring .fg').forEach(c=>c.style.strokeDashoffset=c.dataset.o)}))}
+function renderGun(p,seg){
+ const g=G(aGun),el=$('acc'),a=pct(p.hits,p.shots),ser=p.series;
+ const f=ser.slice(0,5),l=ser.slice(-5),w=x=>x.reduce((s,h)=>s+h.hits,0)/Math.max(1,x.reduce((s,h)=>s+h.shots,0))*100,delta=ser.length>=6?w(l)-w(f):null;
+ el.innerHTML=`<div class="hd"><button id="aBack" aria-label="Back">‹</button><h2>${esc(g.name.toUpperCase())}</h2></div>${seg}
+ <div class="photo">${pic(g,'d')}</div>
+ <div class="aCard aTop">${ring(a,'Accuracy')}<div class="kv"><div><b>${p.shots}</b><small>Shots fired</small></div><div><b>${p.hits}</b><small>Shots hit</small></div><div><b>${p.shots-p.hits}</b><small>Shots missed</small></div><div><b>${p.matches}</b><small>Matches</small></div></div></div>
+ <div class="kv" style="margin-top:8px"><div><b>${fmt(pct(p.heads,p.hits))}</b><small>Headshot % of hits</small></div><div><b>${fmt(pct(p.hits-p.heads,p.hits))}</b><small>Body-shot % of hits</small></div><div><b>${p.matches?Math.round(p.shots/p.matches*10)/10:'—'}</b><small>Avg shots per match</small></div><div><b>${esc(g.cal)}</b><small>Calibre</small></div></div>
+ <div class="aH">ACCURACY TREND</div><div class="aCard">${ser.length>=2?'<svg id="trend"></svg>':'<div class="tnote">Play two or more matches with this gun to see a trend.</div>'}
+ ${delta==null?'':`<div class="tnote">${delta>=0?'Improving':'Slipping'}: your last 5 matches are ${Math.abs(Math.round(delta))} points ${delta>=0?'better':'worse'} than your first 5.</div>`}</div>`;
+ wireAcc();
+ const sv=$('trend');if(!sv)return;
+ const draw=()=>{const W=sv.clientWidth,Hh=190,pl=34,pr=10,pt=12,pb=22,n=ser.length,x=i=>pl+(W-pl-pr)*(n===1?.5:i/(n-1)),y=v=>pt+(Hh-pt-pb)*(1-v/100);
+  const v=ser.map(h=>h.shots?h.hits/h.shots*100:0),avg=v.map((_,i)=>{const s=v.slice(Math.max(0,i-2),i+1);return s.reduce((a,b)=>a+b,0)/s.length});
+  sv.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  sv.innerHTML=[0,25,50,75,100].map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="#23262c"/><text x="${pl-6}" y="${y(t)+4}" fill="#7d838d" font-size="11" text-anchor="end">${t}%</text>`).join('')
+  +`<path d="M${v.map((a,i)=>x(i)+' '+y(a)).join(' L')}" fill="none" stroke="#6b7078" stroke-width="1.5"/>`
+  +v.map((a,i)=>`<circle cx="${x(i)}" cy="${y(a)}" r="3" fill="#c9cdd3"/>`).join('')
+  +`<path d="M${avg.map((a,i)=>x(i)+' '+y(a)).join(' L')}" fill="none" stroke="#ff6a3d" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 4px rgba(255,106,61,.6))"/>`
+  +`<text x="${pl}" y="${Hh-4}" fill="#7d838d" font-size="11">First</text><text x="${W-pr}" y="${Hh-4}" fill="#7d838d" font-size="11" text-anchor="end">Latest · orange = 3-match average</text>`};
+ const ro=new ResizeObserver(draw);ro.observe(sv)}
+
 render();
 
 // ---- splash: plays on every launch, tap to skip ----
@@ -288,7 +513,7 @@ const note=t=>$('note').textContent=t;window.gameNote=note;
 function size(){const r=devicePixelRatio>1?1.5:1;cv.width=innerWidth*r;cv.height=innerHeight*r}
 addEventListener('resize',size);size();
 
-function shotSound(g){play(g.snd,{rate:g.rate*(0.97+Math.random()*.06),vol:g.fun?.8:1});if(g.brass)play('brass'+(1+Math.floor(Math.random()*3)),{vol:.5,delay:.32+Math.random()*.12})}
+function shotSound(g){play(g.snd,{rate:g.rate*(0.97+Math.random()*.06),vol:g.vol??(g.fun?.8:1),lp:g.lp||0});if(g.brass)play('brass'+(1+Math.floor(Math.random()*3)),{vol:.5,delay:.32+Math.random()*.12})}
 
 function drawRange(t){
  const W=cv.width,H=cv.height,fl=H*.62;
@@ -358,10 +583,27 @@ function targetAtCenter(){
  if(cx.isPointInPath(dummy.body,px,py))return{head:false};
  return null}
 
+
+// ---- live combat info: kill feed, timer, hit streak, radar ----
+function feed(t,c='good'){const f=$('feed'),d=document.createElement('div');d.className=c;d.textContent=t;f.prepend(d);while(f.children.length>5)f.lastChild.remove();setTimeout(()=>d.remove(),4200)}
+function streakShow(){const e=$('streak');if(M.streak>=3){e.textContent=M.streak+' HIT STREAK';e.classList.add('on');if([5,10,15,20].includes(M.streak))feed(M.streak+' hits in a row','gold')}else e.classList.remove('on')}
+const rc=$('radar').getContext('2d');
+function radar(t){
+ const c=rc,R=100;c.clearRect(0,0,200,200);
+ c.fillStyle='rgba(10,14,12,.62)';c.beginPath();c.arc(R,R,R-2,0,7);c.fill();
+ c.strokeStyle='rgba(120,255,160,.25)';c.lineWidth=2;for(const r of[30,60,96]){c.beginPath();c.arc(R,R,r,0,7);c.stroke()}
+ c.beginPath();c.moveTo(R,R);c.lineTo(R-60,R-80);c.moveTo(R,R);c.lineTo(R+60,R-80);c.stroke(); // what the camera sees
+ const a=(t/1400)%(Math.PI*2);const g=c.createConicGradient?c.createConicGradient(a-.6,R,R):null;
+ if(g){g.addColorStop(0,'rgba(120,255,160,0)');g.addColorStop(.1,'rgba(120,255,160,.28)');g.addColorStop(.1001,'rgba(120,255,160,0)');c.fillStyle=g;c.beginPath();c.arc(R,R,R-2,0,7);c.fill()}
+ const dot=(x,y,col,r=7)=>{c.fillStyle=col;c.shadowColor=col;c.shadowBlur=10;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.shadowBlur=0};
+ if(camOn){const vw=vid.videoWidth||1;for(const L of people){const s=L[11]&&L[12];if(!s)continue;const nx=((L[11].x+L[12].x)/2)/vw-.5,sw=Math.abs(L[11].x-L[12].x)/vw,d=Math.max(.25,Math.min(.9,.9-sw*2.2));dot(R+nx*2*d*75,R-d*90,'#ff3b30')}}
+ else if(dummy&&M&&M.ehp>0){const nx=Math.sin(t*.00055)*.24;dot(R+nx*2*60,R-62,'#ff3b30')}
+ dot(R,R,'#7dffa8',5)}
 function loop(t){
  if(!camOn)drawRange(t);else track();
  $('xh').classList.toggle('on',!!targetAtCenter());
- if(M&&M.live)bot(t);
+ if(M&&M.live){bot(t);const sec=Math.floor((Date.now()-M.t0)/1000),tx=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if($('timer').textContent!==tx)$('timer').textContent=tx}
+ radar(t);
  raf=requestAnimationFrame(loop)}
 
 // ---- the range bot fires back, so a solo match is a real fight ----
@@ -370,7 +612,7 @@ function bot(t){
  botT=t+1500+Math.random()*1900;
  const g=G('m9');play(g.snd,{vol:.35,rate:.9,lp:1800});
  if(Math.random()<.34){const d=8+Math.floor(Math.random()*9);M.hp=Math.max(0,M.hp-d);M.taken+=d;
-  $('hurt').animate([{opacity:.9},{opacity:0}],{duration:420});shake(7);blip(70,.18,.5,'sine');
+  $('hurt').animate([{opacity:.9},{opacity:0}],{duration:420});feed('Range bot hit you  −'+d,'bad');shake(7);blip(70,.18,.5,'sine');
   try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
   mhud();if(M.hp<=0)end(false)}
 }
@@ -387,31 +629,31 @@ function startMatch(){
  const g=G(D.equip);
  M={gun:g.id,live:true,hp:HPMAX,ehp:100,mag:g.mag,res:g.mag*4,shots:0,hits:0,heads:0,reloads:0,dealt:0,taken:0,t0:Date.now()};
  $('home').classList.add('hide');$('sum').classList.add('hide');$('match').classList.remove('hide');$('end').getAnimations().forEach(a=>a.cancel());$('end').className='';$('end').style.opacity=0;
- botT=0;reloading=false;if(ads)aim();VM()?.active(true);VM()?.lock(false);mhud();
+ botT=0;reloading=false;M.streak=0;$('feed').innerHTML='';$('streak').classList.remove('on');$('timer').textContent='0:00';if(ads)aim();VM()?.active(true);VM()?.lock(false);mhud();
  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 
 function shake(p){world.animate([{translate:'0 0'},{translate:`${p}px ${-p}px`},{translate:`${-p*.6}px ${p*.4}px`},{translate:'0 0'}],{duration:160})}
 function fire(){
  audio();if(!M||!M.live||reloading)return;
  const g=G(M.gun),now=performance.now();if(now-lastShot<g.delay)return;lastShot=now;
- if(!M.mag){play('dry');return}
+ if(!M.mag){if(autoT){stopAuto();return}play('dry');return}
  M.mag--;M.shots++;shotSound(g);VM()?.fire({brass:g.brass,flash:g.flash||'fire'});shake(4*(g.kick||1));
  if(!M.mag)VM()?.lock(true);
  try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}
  if(camOn)track();
- scored(targetAtCenter(),g);mhud();
+ const hit=targetAtCenter();if(!hit&&M.live){if(M.streak>=3)feed('Streak ended at '+M.streak,'info');M.streak=0;streakShow()}scored(hit,g);mhud();
  if(!M.mag&&M.res)setTimeout(reload,350)}
 function scored(hit,g){
  if(!hit||!M.live)return;const dm=hit.head?g.head:g.body;M.hits++;if(hit.head)M.heads++;M.dealt+=Math.min(dm,Math.max(0,M.ehp));M.ehp-=dm;dummyHit=performance.now();
  const hm=$('hm');hm.classList.toggle('head',hit.head);hm.animate([{opacity:1,transform:'scale(1.35)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1)'}],{duration:320});
  const n=$('dmg');n.textContent=(hit.head?'Headshot ':'')+dm;n.style.color=hit.head?'#ff6b60':'#fff';n.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,-26px)'}],{duration:600});
- setTimeout(()=>blip(hit.head?1900:1500,.07,.18),30);mhud();
- if(M.ehp<=0)end(true)}
+ setTimeout(()=>blip(hit.head?1900:1500,.07,.18),30);M.streak=(M.streak||0)+1;streakShow();feed(hit.head?'HEADSHOT  '+dm:'Hit  '+dm,hit.head?'head':'good');mhud();
+ if(M.ehp<=0){feed('Range bot eliminated','gold');end(true)}}
 // The model's own reloads, sped up or slowed down per gun; sounds land when the mag and slide move.
 function reload(){
  if(!M||!M.live||reloading)return;const g=G(M.gun);if(M.mag===g.mag||!M.res)return;reloading=true;if(ads)aim();
  const empty=M.mag===0,base=empty?1650:1317,D_=VM()?.reload(empty,g.rel)||base/g.rel,k=D_/base,at=(ms,f)=>setTimeout(f,ms*k);
- $('xh').classList.add('dim');M.reloads++;
+ $('xh').classList.add('dim');M.reloads++;feed(empty?'Reloading · empty':'Reloading','info');
  at(300,()=>play('magout',{vol:.8}));at(1090,()=>{play('magin');shake(2)});if(empty)at(1320,()=>{play('rack');shake(4)});
  setTimeout(()=>{if(!M)return;const n=Math.min(g.mag-M.mag,M.res);M.mag+=n;M.res-=n;reloading=false;$('xh').classList.remove('dim');mhud()},D_)}
 function aim(){ads=!ads;$('aim').classList.toggle('on',ads);world.classList.toggle('ads',ads);VM()?.ads(ads)}
@@ -427,7 +669,7 @@ function finish(win){
  const gained=xpl.reduce((a,r)=>a+r[1],0);D.xp+=gained;
  const st=D.st;st.matches++;win?st.wins++:st.losses++;st.kills+=win;st.deaths+=1-win;st.shots+=M.shots;st.hits+=M.hits;st.heads+=M.heads;st.reloads+=M.reloads;st.dealt+=M.dealt;st.taken+=M.taken;st.time+=dur;st.streak=win?st.streak+1:0;st.best=Math.max(st.best,st.streak);
  const m=D.gun[g.id]||(D.gun[g.id]={xp:0,shots:0,hits:0,heads:0,kills:0,matches:0});const r0=rank(m.xp).name;m.xp+=gained;m.shots+=M.shots;m.hits+=M.hits;m.heads+=M.heads;m.kills+=win;m.matches++;
- D.hist.unshift({t:Date.now(),gun:g.id,win:+win,hits:M.hits,shots:M.shots,heads:M.heads,xp:gained,dealt:M.dealt,taken:M.taken,dur,reloads:M.reloads});D.hist=D.hist.slice(0,200);
+ D.hist.unshift({t:Date.now(),gun:g.id,win:+win,hits:M.hits,shots:M.shots,heads:M.heads,xp:gained,dealt:M.dealt,taken:M.taken,dur,reloads:M.reloads});D.hist=D.hist.slice(0,3000);
  save();
  const after=levelOf(D.xp),r1=rank(m.xp),t=(v,l)=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`;
  $('sumC').innerHTML=`<h2 class="${win?'win':'loss'}">${win?'Victory':'Defeat'}</h2><div class="sub">${esc(g.name)} · ${Math.floor(dur/60)}:${String(dur%60).padStart(2,'0')}</div>
@@ -440,7 +682,10 @@ function finish(win){
 function home(){try{$('end').getAnimations().forEach(a=>a.cancel())}catch(e){}$('end').style.opacity=0;M=null;cancelAnimationFrame(raf);VM()?.active(false);if(ads)aim();$('match').classList.add('hide');$('home').classList.remove('hide');render()}
 
 const press=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
-press('fire',fire);press('aim',aim);press('rel',reload);
+let autoT=0;const stopAuto=()=>{clearInterval(autoT);autoT=0};
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();fire();const g=M&&G(M.gun);if(g&&g.auto){stopAuto();autoT=setInterval(fire,g.delay)}});
+for(const t of['pointerup','pointercancel','pointerleave'])$('fire').addEventListener(t,stopAuto);
+press('aim',aim);press('rel',reload);
 $('quit').onclick=()=>{if(M&&M.live&&M.shots){end(false)}else home()};
 addEventListener('keydown',e=>{if(!M)return;if(e.code==='Space')fire();if(e.key==='r')reload();if(e.key==='a')aim()});
 
@@ -483,7 +728,7 @@ let shellI=0;
 let mixer=null,A={},cur=null,head=null,body=null,rif=null,locked=false,fovT=55,flashT=0,on=false;
 const v=new THREE.Vector3(),p=new THREE.Vector3(),right=new THREE.Vector3(),PITCH=Math.tan(5*Math.PI/180);
 const MUZZLE=new THREE.Vector3(-.0013,.1813,.144),PORT=new THREE.Vector3(0,.157,.03);
-const FLASH={fire:[0xffc070,0xffa850],plasma:[0x6ff7ff,0x3fd8ff]};
+const FLASH={fire:[0xffc070,0xffa850],plasma:[0x6ff7ff,0x3fd8ff],flare:[0xff4a30,0xff2a18]};
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 function play(a,fade){if(cur&&cur!==a)cur.fadeOut(fade);A.idle.fadeOut(fade);a.reset().setEffectiveWeight(1).fadeIn(fade).play();cur=a}
