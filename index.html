@@ -3,21 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sidearm">
 <title>Sidearm</title>
-<meta name="claude:search" content="A first-person camera shooting game: realistic 3D hands hold a pistol at the bottom of the screen over the live camera view, breathing and swaying. Tap fire to shoot, aim to zoom, reload with a fully animated magazine swap; hit markers pop only when a shot lands on a body. Like laser tag or a mobile shooter played in your own hallway.">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A first-person camera shooting game with a loadout home screen: pick from eight handguns shown in real photos, each with its own recorded gunshot, then fight a match where realistic 3D hands hold the pistol over the live camera view. Health bars drain until someone drops; the screen floods red when you lose. Levels, XP, gun mastery, lifetime stats and match history, like a mobile shooter or laser tag career mode.">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#fff;--hit:#ff3b30;--glass:rgba(12,13,15,.55)}
+:root{color-scheme:dark;--bg:#121417;--panel:#1b1e23;--line:#2a2e35;--ink:#f2f3f5;--dim:#9aa0aa;--hit:#ff3b30;--xp:#ff6a3d;--good:#3ddc84}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:var(--ink);font:600 16px/1.2 Rajdhani,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-button{font:inherit;color:inherit;border:0;cursor:pointer}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:600 16px/1.3 Rajdhani,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
+
+<!-- ================= MATCH ================= -->
 <style>
 #world{position:fixed;inset:0;overflow:hidden;transition:transform .18s ease}
 #world.ads{transform:scale(1.3)}
@@ -25,96 +30,239 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #cam{display:none}
 #vm{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
-</style>
-<div id="world"><canvas id="scene"></canvas><video id="cam" playsinline muted></video></div>
-<div id="vig"></div>
-<canvas id="vm"></canvas>
-
-<style>
+#hurt{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(200,0,0,0) 35%,rgba(200,0,0,.75));opacity:0}
 #xh{position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;transition:opacity .15s}
 #xh i{position:absolute;background:#fff;box-shadow:0 0 2px #000}
 #xh i:nth-child(1){left:16px;top:0;width:2px;height:10px}#xh i:nth-child(2){left:16px;bottom:0;width:2px;height:10px}
 #xh i:nth-child(3){top:16px;left:0;height:2px;width:10px}#xh i:nth-child(4){top:16px;right:0;height:2px;width:10px}
 #xh b{position:absolute;left:15px;top:15px;width:4px;height:4px;border-radius:50%;background:#fff}
-#xh.on i,#xh.on b{background:var(--hit)}
-#xh.dim{opacity:.25}
+#xh.on i,#xh.on b{background:var(--hit)}#xh.dim{opacity:.25}
 #hm{position:fixed;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;pointer-events:none;opacity:0}
 #hm i{position:absolute;width:3px;height:15px;background:#fff;box-shadow:0 0 3px #000;left:24px;top:18px}
 #hm i:nth-child(1){transform:rotate(45deg) translateY(-20px)}#hm i:nth-child(2){transform:rotate(135deg) translateY(-20px)}
 #hm i:nth-child(3){transform:rotate(225deg) translateY(-20px)}#hm i:nth-child(4){transform:rotate(315deg) translateY(-20px)}
 #hm.head i{background:var(--hit)}
-</style>
-<div id="xh"><i></i><i></i><i></i><i></i><b></b></div>
-<div id="hm"><i></i><i></i><i></i><i></i></div>
-
-<style>
-.hud{position:fixed;display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#stats{left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));font-size:15px}
-#stats b{font-size:22px;font-weight:700}
-#stats span{display:flex;flex-direction:column;align-items:center;min-width:44px}
-#stats small{font-size:13px;opacity:.75;font-weight:500}
-#ammo{left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font-size:16px}
-#ammo b{font-size:34px;font-weight:700;line-height:1}
-#ammo.low b{color:var(--hit)}
-#top{right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;flex-direction:column;align-items:flex-end;gap:6px}
-#top button{background:var(--glass);padding:10px 14px;border-radius:10px;min-height:44px;font-size:15px}
-#top #credBtn{min-height:32px;padding:6px 10px;font-size:13px;font-weight:500}
-#note{font-size:13px;font-weight:500;background:var(--glass);padding:5px 9px;border-radius:8px;max-width:58vw;text-align:right}
-#cred{position:fixed;inset:auto 14px 50% auto;transform:translateY(50%);max-width:min(420px,80vw);background:rgba(12,13,15,.88);padding:14px 16px;border-radius:12px;font:500 14px/1.4 Rajdhani,system-ui,sans-serif;display:none}
-#cred.on{display:block}
-#cred a{color:#9fd3ff}
+#dmg{position:fixed;left:50%;top:calc(50% - 46px);transform:translateX(-50%);font-size:22px;font-weight:700;pointer-events:none;opacity:0;text-shadow:0 1px 3px #000}
+.glass{background:rgba(12,13,15,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:10px}
+#bars{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:14px;padding:8px 14px;width:min(560px,56vw)}
+.bar{flex:1}.bar small{display:flex;justify-content:space-between;font-size:13px;color:#d9dce1;margin-bottom:3px}
+.bar div{height:9px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar div i{display:block;height:100%;width:100%;background:var(--good);transition:width .2s,background .2s}
+.bar.enemy div i{background:var(--hit)}
+#quit{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));min-height:44px;padding:0 14px;font-size:15px}
+#mstats{position:fixed;left:max(14px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 54px);padding:6px 10px;font-size:14px;color:#d9dce1}
+#ammo{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));padding:8px 12px;display:flex;gap:10px;align-items:center}
+#ammo b{font-size:34px;line-height:1}#ammo.low b{color:var(--hit)}#ammo small{display:block;font-size:13px;color:#c9cdd3}
+#tr{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#camBtn{min-height:44px;padding:0 14px;font-size:15px}
+#note{font-size:13px;font-weight:500;padding:5px 9px;max-width:40vw;text-align:right}
+#turn{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:14px;padding:6px 12px;display:none}
+@media (orientation:portrait){#turn{display:block}#bars{width:min(560px,92vw);top:calc(max(12px,env(safe-area-inset-top)) + 52px)}#mstats{top:calc(max(12px,env(safe-area-inset-top)) + 118px)}}
 #pad{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;grid-template-areas:". aim" "rel fire";gap:12px;align-items:end;justify-items:center}
 .btn{border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .btn:active{background:rgba(255,255,255,.3)}
-#fire{grid-area:fire;width:84px;height:84px}
-#aim{grid-area:aim;width:60px;height:60px}
-#aim.on{background:rgba(255,255,255,.38)}
-#rel{grid-area:rel;width:52px;height:52px}
+#fire{grid-area:fire;width:84px;height:84px}#aim{grid-area:aim;width:60px;height:60px}#aim.on{background:rgba(255,255,255,.38)}#rel{grid-area:rel;width:52px;height:52px}
 .btn svg{width:46%;height:46%}
+#end{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+#end.lose{background:rgba(170,0,0,.86)}#end.win{background:rgba(0,0,0,.55)}
+#end h2{margin:0;font-size:clamp(40px,9vw,84px);letter-spacing:.04em;text-shadow:0 3px 18px rgba(0,0,0,.5)}
 </style>
-<div id="stats" class="hud"><span><b id="sHits">7</b><small>Hits</small></span><span><b id="sShots">12</b><small>Shots</small></span><span><b id="sAcc">58%</b><small>Accuracy</small></span></div>
-<div id="ammo" class="hud"><b id="mag">11</b><span>/ <span id="res">45</span></span></div>
-<div id="top" class="hud"><button id="camBtn">Use camera</button><div id="note">Loading gun…</div><button id="credBtn">Credits</button></div>
-<div id="cred">“FPS pistol animations” by <a href="https://sketchfab.com/ccransh">Cransh</a>, with hands “FP Arms” by bumstrum and pistol “Springfield Armory XD Mod.2 Sub-Compact” by raimeiyonke. <a href="https://sketchfab.com/3d-models/fps-pistol-animations-0d7a343dcb6f401197a73c91aee93f6d">Model page</a> · Licensed <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Textures resized and converted for phones.</div>
-<div id="pad">
- <button id="aim" class="btn" aria-label="Aim"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.6" fill="#fff"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg></button>
- <button id="rel" class="btn" aria-label="Reload"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
- <button id="fire" class="btn" aria-label="Fire"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 8h13l2-2h3v4h-2l-1 2h-4l-1 2h-2l-1 6H5l1-6-3-1z"/></svg></button>
+<div id="match" class="hide">
+ <div id="world"><canvas id="scene"></canvas><video id="cam" playsinline muted></video></div>
+ <div id="vig"></div>
+ <canvas id="vm"></canvas>
+ <div id="hurt"></div>
+ <div id="xh"><i></i><i></i><i></i><i></i><b></b></div>
+ <div id="hm"><i></i><i></i><i></i><i></i></div>
+ <div id="dmg"></div>
+ <div id="bars" class="glass"><div class="bar"><small><span>You</span><span id="hpT">100</span></small><div><i id="hpB"></i></div></div><div class="bar enemy"><small><span id="foeName">Range bot</span><span id="ehpT">100</span></small><div><i id="ehpB"></i></div></div></div>
+ <button id="quit" class="glass">✕ Leave</button>
+ <div id="mstats" class="glass"></div>
+ <div id="ammo" class="glass"><b id="mag">15</b><div><span>/ <span id="res">60</span></span><small id="gunTag">Beretta M9</small></div></div>
+ <div id="tr"><button id="camBtn" class="glass">Use camera</button><div id="note" class="glass">Loading gun…</div></div>
+ <div id="turn" class="glass">Turn sideways for the best view</div>
+ <div id="pad">
+  <button id="aim" class="btn" aria-label="Aim"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.6" fill="#fff"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg></button>
+  <button id="rel" class="btn" aria-label="Reload"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  <button id="fire" class="btn" aria-label="Fire"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 8h13l2-2h3v4h-2l-1 2h-4l-1 2h-2l-1 6H5l1-6-3-1z"/></svg></button>
+ </div>
+ <div id="end"><h2 id="endT"></h2></div>
 </div>
+
+<!-- ================= HOME ================= -->
+<style>
+#home{position:fixed;inset:0;overflow-y:auto;background:var(--bg);padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
+.wrap{max-width:1100px;margin:0 auto}
+#top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+#top h1{margin:0;font-size:34px;line-height:1;letter-spacing:.02em}
+#lvl{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0;width:min(340px,52vw)}
+#lvl b{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--xp);font-size:20px}
+#lvl div{flex:1}#lvl small{display:flex;justify-content:space-between;color:var(--dim);font-size:13px}
+.meter{height:8px;border-radius:4px;background:#2b3038;overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--xp)}
+#hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+@media(max-width:700px){#hero{grid-template-columns:minmax(0,1fr)}}
+.photo{background:#f3f3f1;border-radius:12px;display:grid;place-items:center;overflow:hidden;aspect-ratio:3/2}
+.photo img{width:100%;height:100%;object-fit:contain}
+#hero h2{margin:0;font-size:32px;line-height:1.05}
+#hero .cal{color:var(--dim);font-size:16px;margin:2px 0 12px}
+.spec{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:14px;color:#cfd3d9;margin:5px 0}
+.spec .meter{margin:0}.spec .meter i{background:#d9dce1}.spec span:last-child{text-align:right}
+.mast{display:flex;justify-content:space-between;font-size:14px;margin-top:12px;color:#cfd3d9}
+.mast .meter i{background:#e8c25a}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.play{flex:1 1 160px;min-height:56px;border-radius:12px;background:var(--hit);font-size:22px;font-weight:700}
+.ghost{flex:1 1 120px;min-height:56px;border-radius:12px;border:1px solid var(--line);background:#23272d;font-size:17px}
+.ghost[disabled]{opacity:.55}
+.tabs{display:flex;gap:6px;margin:4px 0 12px;border-bottom:1px solid var(--line)}
+.tabs button{padding:10px 14px;min-height:44px;font-size:17px;color:var(--dim);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--xp)}
+#guns{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gun{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.gun.on{border-color:var(--xp);box-shadow:0 0 0 1px var(--xp) inset}
+.gun b{font-size:18px}.gun small{color:var(--dim);font-size:13px;display:flex;justify-content:space-between}
+.gun .lock{position:absolute;inset:0;border-radius:14px;background:rgba(18,20,23,.78);display:grid;place-items:center;font-size:16px;text-align:center;padding:10px}
+.tag{font-size:13px;color:#ffd27a}
+#statsT{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:28px;line-height:1.1}.tile small{color:var(--dim);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--dim);font-weight:600;font-size:13px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line)}
+.win{color:var(--good)}.loss{color:var(--hit)}
+.sample{color:var(--dim);font-size:13px;margin:6px 0 10px}
+details{margin-top:22px;color:var(--dim);font-size:14px}details a{color:#9fd3ff}summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--dim)}}
+</style>
+<div id="home">
+ <div class="wrap">
+  <div id="top"><h1>Sidearm</h1><div id="lvl"><b id="lvN">1</b><div><small><span id="lvName">Recruit</span><span id="lvXp">0 / 150 XP</span></small><div class="meter"><i id="lvBar"></i></div></div></div></div>
+  <div id="hero"></div>
+  <div class="tabs" role="tablist"><button data-t="load" class="on">Loadout</button><button data-t="stats">Stats</button><button data-t="hist">Matches</button></div>
+  <div id="pane"></div>
+  <details><summary>Credits</summary><div id="credits"></div></details>
+ </div>
+</div>
+
+<!-- ================= SUMMARY ================= -->
+<style>
+#sum{position:fixed;inset:0;background:rgba(8,9,11,.82);display:grid;place-items:center;padding:16px;overflow-y:auto}
+#sum .card{width:min(620px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+#sum h2{margin:0;font-size:40px;line-height:1}#sum .sub{color:var(--dim);margin:4px 0 14px}
+#sum .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){#sum .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#sum .xpl{margin-top:14px;font-size:15px;color:#cfd3d9}#sum .xpl div{display:flex;justify-content:space-between;padding:3px 0}
+#sum .xpl div:last-child{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;color:var(--ink);font-size:18px}
+#sum .play{width:100%;margin-top:16px}
+</style>
+<div id="sum" class="hide"><div class="card" id="sumC"></div></div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const cv=$('scene'),cx=cv.getContext('2d'),vid=$('cam'),world=$('world');
-const MAG=15;
-let S={hits:7,shots:12,mag:11,res:45};
-let ads=false,reloading=false,camOn=false,net=null,busy=null,onTarget=null,dummy=null,dummyHit=0,last=0,lastShot=0;
-const VM=()=>window.VM;
-const note=t=>$('note').textContent=t;
-window.gameNote=note;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PREVIEW=!location.hostname.endsWith('github.io');
 
-// ---------- audio ----------
-let ac=null;
+// ---------- the arsenal: same hands and gun model, each with its own photo, sound and numbers ----------
+const GUNS=[
+ {id:'m9',name:'Beretta M9',cal:'9mm',mag:15,body:20,head:50,delay:160,rel:1,snd:'m9',rate:1,brass:1,lvl:1},
+ {id:'water',name:'Water Pistol',cal:'Tap water',mag:30,body:5,head:12,delay:100,rel:1.25,snd:'water',rate:1,brass:0,lvl:1,flash:'none',fun:1},
+ {id:'glock',name:'Glock 17',cal:'9mm',mag:17,body:18,head:45,delay:130,rel:1.1,snd:'m9',rate:1.13,brass:1,lvl:2},
+ {id:'capgun',name:'Cap Gun',cal:'Paper caps',mag:12,body:10,head:25,delay:170,rel:1.15,snd:'capgun',rate:1,brass:0,lvl:3,fun:1},
+ {id:'r686',name:'S&W Model 686',cal:'.357 Magnum',mag:6,body:34,head:80,delay:300,rel:.85,snd:'r686',rate:1,brass:0,lvl:5},
+ {id:'raygun',name:'Ray Gun',cal:'Plasma cell',mag:20,body:16,head:40,delay:120,rel:1,snd:'raygun',rate:1,brass:0,lvl:8,flash:'plasma',fun:1},
+ {id:'m29',name:'S&W Model 29',cal:'.44 Magnum',mag:6,body:40,head:95,delay:340,rel:.82,snd:'m29',rate:1,brass:0,lvl:12,kick:1.6},
+ {id:'deagle',name:'Desert Eagle',cal:'.50 AE',mag:7,body:45,head:100,delay:380,rel:.8,snd:'deagle',rate:1,brass:1,lvl:18,kick:2}
+];
+const G=id=>GUNS.find(g=>g.id===id)||GUNS[0];
+const CRED={m9:["M9-pistolet.jpg","Public domain","","https://commons.wikimedia.org/wiki/File:M9-pistolet.jpg"],glock:["Glock 17 Gen 5 Gun white bg crop.png","CC BY 2.0","Tony Webster, LeoPavouk","https://commons.wikimedia.org/wiki/File:Glock_17_Gen_5_Gun_white_bg_crop.png"],r686:["Smith and Wesson 686.jpg","Public domain","U.S. ATF","https://commons.wikimedia.org/wiki/File:Smith_and_Wesson_686.jpg"],deagle:["Desert Eagle .50 AE, Prague","CC BY-SA 4.0","Ank Kumar","https://commons.wikimedia.org/wiki/File:2014-_Desert_Eagle_.50_Action_Express_Semi-Automatic_Pistol,_Prague,_Czech_Republic_(_Ank_Kumar_)_04.jpg"],m29:["Smith & Wesson Model 29 retouched.jpg","CC BY-SA 3.0","Kaltduscher","https://commons.wikimedia.org/wiki/File:Smith_%26_Wesson_Model_29_retouched.jpg"],raygun:["Space Pilot X Ray Gun made by Taiyo.jpg","CC BY 2.0","Joost J. Bakker","https://commons.wikimedia.org/wiki/File:Space_Pilot_X_Ray_Gun_made_by_Taiyo.jpg"],water:["Toy water pistol","CC BY 2.0","Creative Tools","https://commons.wikimedia.org/wiki/File:CreativeTools.se_-_PackshotCreator_-_Toy_water_pistol_(4340304099).jpg"],capgun:["Toy gun (AM 1996.165.61).jpg","CC BY 4.0","Auckland Museum","https://commons.wikimedia.org/wiki/File:Toy_gun_(AM_1996.165.61).jpg"]};
+
+// ---------- progression ----------
+const need=L=>Math.round(150*L**1.35);
+function levelOf(xp){let L=1;while(xp>=need(L)){xp-=need(L);L++}return{L,into:xp,next:need(L)}}
+const TITLES=['Recruit','Private','Corporal','Sergeant','Marksman','Sharpshooter','Gunslinger','Deadeye','Legend'];
+const title=L=>TITLES[Math.min(TITLES.length-1,Math.floor((L-1)/3))];
+const RANKS=[[0,'Unranked'],[250,'Bronze'],[800,'Silver'],[1800,'Gold'],[3600,'Platinum'],[7000,'Diamond']];
+function rank(x){let i=0;while(i+1<RANKS.length&&x>=RANKS[i+1][0])i++;const lo=RANKS[i][0],hi=RANKS[i+1]?.[0];return{name:RANKS[i][1],pct:hi?(x-lo)/(hi-lo):1,next:RANKS[i+1]?.[1]}}
+
+const KEY='sidearm.v1';
+const fresh=()=>({xp:0,equip:'m9',st:{matches:0,wins:0,losses:0,kills:0,deaths:0,shots:0,hits:0,heads:0,reloads:0,dealt:0,taken:0,time:0,best:0,streak:0},gun:{},hist:[]});
+function sample(){ // preview only: a few days of play so every screen has something in it
+ const d=fresh(),now=Date.now(),day=864e5;
+ const rows=[['m9',1,14,22,5,-2.9],['water',0,9,25,2,-2.8],['m9',1,11,18,4,-2.2],['glock',1,12,19,3,-1.9],['capgun',0,6,14,1,-1.2],['glock',1,13,17,6,-.9],['r686',1,5,7,3,-.3],['r686',0,4,9,1,-.1]];
+ for(const[g,w,h,s,hd,t]of rows){const gun=G(g),x=h*10+hd*15+(w?250:40)+(h/s>=.5?Math.round(h/s*100):0),dl=Math.min(100+(w?0:0),h*gun.body+hd*(gun.head-gun.body));
+  d.hist.unshift({t:now+t*day,gun:g,win:w,hits:h,shots:s,heads:hd,xp:x,dealt:w?100:Math.min(95,dl),taken:w?40+h*2:100,dur:70+h*6,reloads:Math.floor(s/gun.mag)});
+  d.xp+=x;const st=d.st;st.matches++;w?st.wins++:st.losses++;st.kills+=w;st.deaths+=1-w;st.shots+=s;st.hits+=h;st.heads+=hd;st.reloads+=Math.floor(s/gun.mag);st.dealt+=w?100:dl;st.taken+=w?50:100;st.time+=70+h*6;
+  const m=d.gun[g]||(d.gun[g]={xp:0,shots:0,hits:0,heads:0,kills:0,matches:0});m.xp+=x;m.shots+=s;m.hits+=h;m.heads+=hd;m.kills+=w;m.matches++}
+ d.st.best=3;d.equip='glock';return d}
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!D)D=window.claude?.hot?.data?.D||(PREVIEW?sample():fresh());
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}window.claude?.hot?.snapshot(()=>({D}))}
+save();
+
+// ---------- sound: real recordings, loaded once ----------
+let ac=null;const BUF={};
 const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.state==='suspended'&&ac.resume()}catch(e){}return ac};
-function noise(dur){const a=ac,b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;return s}
-function bang(){const a=audio();if(!a)return;const t=a.currentTime;
- const n=noise(.45),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.setValueAtTime(5200,t);f.frequency.exponentialRampToValueAtTime(380,t+.3);
- g.gain.setValueAtTime(1.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.42);n.connect(f).connect(g).connect(a.destination);n.start(t);
- const o=a.createOscillator(),og=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.18);og.gain.setValueAtTime(.9,t);og.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(og).connect(a.destination);o.start(t);o.stop(t+.25)}
+const SFX=['m9','r686','deagle','m29','raygun','water','capgun','brass1','brass2','brass3','magin','magout','rack','dry'];
+async function loadSfx(){if(!audio())return;for(const n of SFX){if(BUF[n])continue;try{const r=await fetch('assets/sfx/'+n+'.mp3');BUF[n]=await ac.decodeAudioData(await r.arrayBuffer())}catch(e){}}}
+function play(n,{vol=1,rate=1,lp=0,delay=0}={}){const a=audio(),b=BUF[n];if(!a||!b)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;
+ let node=s;if(lp){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;node.connect(f);node=f}node.connect(g).connect(a.destination);s.start(a.currentTime+delay)}
 function blip(f,d,v=.25,type='square'){const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
-function clank(f,d,v){const a=audio();if(!a)return;const n=noise(d),fl=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=4;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(fl).connect(g).connect(a.destination);n.start(t)}
-const click=()=>{const a=audio();if(!a)return;const n=noise(.04),g=a.createGain(),f=a.createBiquadFilter();f.type='highpass';f.frequency.value=2500;g.gain.value=.5;n.connect(f).connect(g).connect(a.destination);n.start()};
+addEventListener('pointerdown',()=>{audio();loadSfx()},{once:true,capture:true});
 
-// ---------- demo range ----------
+// ================= HOME =================
+let tab='load';
+function hero(){
+ const g=G(D.equip),m=D.gun[g.id]||{xp:0,hits:0,shots:0,kills:0},r=rank(m.xp);
+ const spec=(l,v,max,txt)=>`<div class="spec"><span>${l}</span><div class="meter"><i style="width:${Math.min(100,v/max*100)}%"></i></div><span>${txt}</span></div>`;
+ $('hero').innerHTML=`<div class="photo"><img src="assets/guns/${g.id}.jpg" alt="${esc(g.name)}"></div>
+ <div><h2>${esc(g.name)}</h2><div class="cal">${esc(g.cal)}${g.fun?' · <span class="tag">Fun gun</span>':''}</div>
+ ${spec('Damage',g.body,45,g.body)}${spec('Headshot',g.head,100,g.head)}${spec('Fire rate',1000/g.delay,10,Math.round(60000/g.delay))}${spec('Magazine',g.mag,30,g.mag)}${spec('Reload',g.rel,1.3,g.rel.toFixed(2)+'×')}
+ <div class="mast"><span>Mastery: <b>${r.name}</b></span><span>${m.kills} kills · ${m.shots?Math.round(m.hits/m.shots*100):0}% acc</span></div><div class="mast meter"><i style="width:${r.pct*100}%"></i></div>
+ <div class="row"><button class="play" id="goPrac">Play</button><button class="ghost" id="test">Test fire</button><button class="ghost" disabled>Duel · next update</button></div></div>`;
+ $('goPrac').onclick=startMatch;$('test').onclick=()=>{audio();loadSfx().then(()=>shotSound(g))};
+}
+function lvl(){const{L,into,next}=levelOf(D.xp);$('lvN').textContent=L;$('lvName').textContent=title(L);$('lvXp').textContent=`${into} / ${next} XP`;$('lvBar').style.width=into/next*100+'%'}
+function pane(){
+ const L=levelOf(D.xp).L,st=D.st,acc=st.shots?Math.round(st.hits/st.shots*100):0;
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ if(tab==='load'){
+  $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample career so you can see every screen</div>':'')+'<div id="guns">'+GUNS.map(g=>{const m=D.gun[g.id]||{xp:0},r=rank(m.xp),locked=L<g.lvl;
+   return`<button class="gun${D.equip===g.id?' on':''}" data-g="${g.id}"><div class="photo"><img src="assets/guns/${g.id}.jpg" alt="" loading="lazy"></div><b>${esc(g.name)}</b><small><span>${esc(g.cal)}</span><span>${r.name}</span></small>${g.fun?'<span class="tag">Fun gun</span>':''}${locked?`<span class="lock">Unlocks at level ${g.lvl}</span>`:''}</button>`}).join('')+'</div>';
+  document.querySelectorAll('.gun').forEach(b=>b.onclick=()=>{const g=G(b.dataset.g);if(levelOf(D.xp).L<g.lvl)return;D.equip=g.id;save();render();audio();loadSfx().then(()=>shotSound(g))});
+ }else if(tab==='stats'){
+  const t=(v,l)=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`,mins=Math.round(st.time/60);
+  const fav=Object.entries(D.gun).sort((a,b)=>b[1].matches-a[1].matches)[0];
+  $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample career</div>':'')+`<div id="statsT">${t(st.matches,'Matches')}${t(st.wins+'–'+st.losses,'Wins – losses')}${t(st.kills,'Kills')}${t(st.deaths,'Deaths')}${t((st.kills/Math.max(1,st.deaths)).toFixed(2),'K/D')}${t(st.shots,'Bullets fired')}${t(st.hits,'Hits')}${t(acc+'%','Accuracy')}${t(st.heads,'Headshots')}${t((st.hits?Math.round(st.heads/st.hits*100):0)+'%','Headshot rate')}${t(st.reloads,'Reloads')}${t(st.dealt,'Damage dealt')}${t(st.taken,'Damage taken')}${t(st.best,'Best win streak')}${t(mins+' min','Time in matches')}${t(fav?esc(G(fav[0]).name):'—','Favorite gun')}</div>
+  <table class="stack"><thead><tr><th>Gun</th><th>Matches</th><th>Kills</th><th>Shots</th><th>Accuracy</th><th>Headshots</th><th>Mastery</th></tr></thead><tbody>${GUNS.filter(g=>D.gun[g.id]).map(g=>{const m=D.gun[g.id];return`<tr><td>${esc(g.name)}</td><td>${m.matches}</td><td>${m.kills}</td><td>${m.shots}</td><td>${m.shots?Math.round(m.hits/m.shots*100):0}%</td><td>${m.heads}</td><td>${rank(m.xp).name}</td></tr>`}).join('')||'<tr><td colspan="7">No matches yet</td></tr>'}</tbody></table>`;
+ }else{
+  const f=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+  $('pane').innerHTML=(PREVIEW?'<div class="sample">Sample matches</div>':'')+`<table class="stack"><thead><tr><th>When</th><th>Result</th><th>Gun</th><th>Hits / shots</th><th>Headshots</th><th>XP</th></tr></thead><tbody>${D.hist.slice(0,50).map(h=>`<tr><td>${f(h.t)}</td><td class="${h.win?'win':'loss'}">${h.win?'Win':'Loss'}</td><td>${esc(G(h.gun).name)}</td><td>${h.hits} / ${h.shots}</td><td>${h.heads}</td><td>+${h.xp}</td></tr>`).join('')||'<tr><td colspan="6">No matches yet</td></tr>'}</tbody></table>`;
+ }
+}
+function render(){lvl();hero();pane()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;pane()});
+$('credits').innerHTML=`<p>3D hands and pistol: “FPS pistol animations” by <a href="https://sketchfab.com/3d-models/fps-pistol-animations-0d7a343dcb6f401197a73c91aee93f6d">Cransh</a> (hands “FP Arms” by bumstrum, pistol by raimeiyonke), <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, textures resized.</p><p>Gunshots, reloads and casings: <a href="https://bigsoundbank.com">BigSoundBank.com</a> by Joseph Sardin, CC0, trimmed.</p><p>Gun photos from Wikimedia Commons:</p><ul>${GUNS.map(g=>{const c=CRED[g.id];return`<li>${esc(g.name)}: <a href="${c[3]}">${esc(c[0])}</a>${c[2]?' by '+esc(c[2]):''}, ${esc(c[1])}</li>`}).join('')}</ul>`;
+render();
+
+// ================= MATCH =================
+const cv=$('scene'),cx=cv.getContext('2d'),vid=$('cam'),world=$('world');
+let M=null,ads=false,reloading=false,camOn=false,pose=null,people=[],onT=null,dummy=null,dummyHit=0,lastShot=0,raf=0,botT=0;
+const VM=()=>window.VM;
+const note=t=>$('note').textContent=t;window.gameNote=note;
 function size(){const r=devicePixelRatio>1?1.5:1;cv.width=innerWidth*r;cv.height=innerHeight*r}
 addEventListener('resize',size);size();
+
+function shotSound(g){play(g.snd,{rate:g.rate*(0.97+Math.random()*.06),vol:g.fun?.8:1});if(g.brass)play('brass'+(1+Math.floor(Math.random()*3)),{vol:.5,delay:.32+Math.random()*.12})}
+
 function drawRange(t){
  const W=cv.width,H=cv.height,fl=H*.62;
  let g=cx.createLinearGradient(0,0,0,fl);g.addColorStop(0,'#d9d6cf');g.addColorStop(1,'#bdb8ae');cx.fillStyle=g;cx.fillRect(0,0,W,fl);
  g=cx.createLinearGradient(0,fl,0,H);g.addColorStop(0,'#7d6f5d');g.addColorStop(1,'#4c4236');cx.fillStyle=g;cx.fillRect(0,fl,W,H-fl);
  cx.fillStyle='#ece9e2';cx.fillRect(0,fl-H*.02,W,H*.02);
- cx.fillStyle='#a79f92';cx.fillRect(W*.08,fl-H*.42,W*.13,H*.40);cx.fillStyle='#8c8478';cx.beginPath();cx.arc(W*.19,fl-H*.2,W*.006,0,7);cx.fill();
+ cx.fillStyle='#a79f92';cx.fillRect(W*.08,fl-H*.42,W*.13,H*.40);
  g=cx.createRadialGradient(W*.82,H*.25,0,W*.82,H*.25,W*.3);g.addColorStop(0,'rgba(255,255,240,.55)');g.addColorStop(1,'rgba(255,255,240,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ if(M&&M.ehp<=0&&!M.live){dummy=null;return}
  const h=H*.46,w=h*.36,x=W/2+Math.sin(t*.00055)*W*.24,y=fl+H*.03-h,flash=performance.now()-dummyHit<120;
  const body=flash?'#d9534f':'#6f747c',dark=flash?'#a33':'#50545b';
  cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(x,fl+H*.035,w*.55,h*.03,0,0,7);cx.fill();
@@ -124,92 +272,150 @@ function drawRange(t){
  R(arms,x-w*.58,y+h*.22,w*.18,h*.36,w*.09);R(arms,x+w*.4,y+h*.22,w*.18,h*.36,w*.09);
  R(torso,x-w*.42,y+h*.2,w*.84,h*.42,w*.16);neck.rect(x-w*.07,y+h*.17,w*.14,h*.05);head.arc(x,y+h*.1,w*.2,0,7);
  cx.fillStyle=dark;cx.fill(legs);cx.fill(arms);cx.fill(neck);cx.fillStyle=body;cx.fill(torso);cx.fill(head);
- const all=P();for(const p of[legs,arms,torso,neck])all.addPath(p);
- dummy={head,body:all};
+ const all=P();for(const p of[legs,arms,torso,neck])all.addPath(p);dummy={head,body:all};
 }
 
-// ---------- targets: only body pixels count ----------
+// ---- body tracker: Google MediaPipe pose, every frame, shapes built from the skeleton ----
+async function startPose(){
+ note('Loading body tracker…');
+ const V=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+ const fs=await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+ const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:4,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45});
+ try{pose=await V.PoseLandmarker.createFromOptions(fs,opts('GPU'))}catch(e){pose=await V.PoseLandmarker.createFromOptions(fs,opts('CPU'))}
+ note('Body tracker on');
+}
+let lastVT=-1;
+function track(){
+ if(!pose||vid.readyState<2||vid.currentTime===lastVT)return;lastVT=vid.currentTime;
+ let r;try{r=pose.detectForVideo(vid,performance.now())}catch(e){return}
+ const vw=vid.videoWidth,vh=vid.videoHeight;
+ people=(r.landmarks||[]).map(lm=>lm.map(p=>({x:p.x*vw,y:p.y*vh,v:p.visibility??1})));
+ onT=hitTest(vw/2,vh/2);
+}
+const d2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function segDist(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1;let t=((p.x-a.x)*dx+(p.y-a.y)*dy)/l;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
+function inPoly(p,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c}return c}
+function hitTest(x,y){
+ const p={x,y},ok=q=>q&&q.v>.35;
+ for(const L of people){
+  const ls=L[11],rs=L[12];if(!ok(ls)||!ok(rs))continue;
+  const sw=d2(ls,rs),mid={x:(ls.x+rs.x)/2,y:(ls.y+rs.y)/2};
+  // head: centred between the ears (or on the nose), sized from the ears and shoulders
+  const ears=ok(L[7])&&ok(L[8]),hc=ears?{x:(L[7].x+L[8].x)/2,y:(L[7].y+L[8].y)/2}:L[0];
+  const hr=Math.max(ears?d2(L[7],L[8])*.62:0,sw*.3);
+  if(hc&&d2(p,hc)<hr)return{head:true};
+  // torso: shoulders to hips, widened a little; if hips are out of frame, extend down
+  let lh=L[23],rh=L[24];
+  if(!ok(lh)||!ok(rh)){const dn=sw*1.35;lh={x:ls.x,y:ls.y+dn};rh={x:rs.x,y:rs.y+dn}}
+  const c={x:(ls.x+rs.x+lh.x+rh.x)/4,y:(ls.y+rs.y+lh.y+rh.y)/4},grow=q=>({x:c.x+(q.x-c.x)*1.12,y:c.y+(q.y-c.y)*1.08});
+  if(inPoly(p,[ls,rs,rh,lh].map(grow)))return{head:false};
+  if(segDist(p,mid,hc||mid)<sw*.16)return{head:false}; // neck
+  const limb=(a,b,r)=>ok(L[a])&&ok(L[b])&&segDist(p,L[a],L[b])<r;
+  if(limb(11,13,sw*.13)||limb(13,15,sw*.11)||limb(12,14,sw*.13)||limb(14,16,sw*.11))return{head:false};
+  if(limb(23,25,sw*.2)||limb(25,27,sw*.16)||limb(24,26,sw*.2)||limb(26,28,sw*.16))return{head:false};
+ }
+ return null}
 function targetAtCenter(){
- if(camOn)return onTarget;
+ if(camOn)return onT;
  if(!dummy)return null;
  const px=cv.width/2,py=cv.height/2;
  if(cx.isPointInPath(dummy.head,px,py))return{head:true};
  if(cx.isPointInPath(dummy.body,px,py))return{head:false};
  return null}
-function probe(){
- if(!net||vid.readyState<2)return Promise.resolve(null);
- if(!busy)busy=net.segmentPersonParts(vid,{internalResolution:'medium',segmentationThreshold:.65,maxDetections:6}).then(r=>{onTarget=readSeg(r);busy=null;return onTarget}).catch(()=>{busy=null;return null});
- return busy}
-function readSeg(r){
- if(!r)return null;const W=r.width,H=r.height,x0=W>>1,y0=H>>1;let body=0,head=0;
- for(let dy=-3;dy<=3;dy+=3)for(let dx=-3;dx<=3;dx+=3){const id=r.data[(y0+dy)*W+x0+dx];if(id>=0){body++;if(id<2)head++}}
- return body>=5?{head:head>=5}:null}
 
 function loop(t){
- if(!camOn)drawRange(t);
- else if(net&&t-last>220){last=t;probe()}
+ if(!camOn)drawRange(t);else track();
  $('xh').classList.toggle('on',!!targetAtCenter());
- requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
+ if(M&&M.live)bot(t);
+ raf=requestAnimationFrame(loop)}
 
-function hud(){$('sHits').textContent=S.hits;$('sShots').textContent=S.shots;$('sAcc').textContent=(S.shots?Math.round(S.hits/S.shots*100):0)+'%';
- $('mag').textContent=S.mag;$('res').textContent=S.res;$('ammo').classList.toggle('low',S.mag<=3)}
-hud();
+// ---- the range bot fires back, so a solo match is a real fight ----
+function bot(t){
+ if(!botT)botT=t+2200;if(t<botT)return;
+ botT=t+1500+Math.random()*1900;
+ const g=G('m9');play(g.snd,{vol:.35,rate:.9,lp:1800});
+ if(Math.random()<.34){const d=8+Math.floor(Math.random()*9);M.hp=Math.max(0,M.hp-d);M.taken+=d;
+  $('hurt').animate([{opacity:.9},{opacity:0}],{duration:420});shake(7);blip(70,.18,.5,'sine');
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  mhud();if(M.hp<=0)end(false)}
+}
 
-// ---------- actions ----------
-const hm=$('hm');
+function mhud(){
+ const g=G(M.gun);$('mag').textContent=M.mag;$('res').textContent=M.res;$('ammo').classList.toggle('low',M.mag<=Math.ceil(g.mag/5));$('gunTag').textContent=g.name;
+ $('hpT').textContent=M.hp;$('hpB').style.width=M.hp+'%';$('hpB').style.background=M.hp>50?'var(--good)':M.hp>25?'#f5c542':'var(--hit)';
+ $('ehpT').textContent=Math.max(0,M.ehp);$('ehpB').style.width=Math.max(0,M.ehp)+'%';
+ $('mstats').textContent=`Hits ${M.hits}/${M.shots} · ${M.shots?Math.round(M.hits/M.shots*100):0}% · Headshots ${M.heads}`}
+
+function startMatch(){
+ audio();loadSfx();
+ const g=G(D.equip);
+ M={gun:g.id,live:true,hp:100,ehp:100,mag:g.mag,res:g.mag*4,shots:0,hits:0,heads:0,reloads:0,dealt:0,taken:0,t0:Date.now()};
+ $('home').classList.add('hide');$('sum').classList.add('hide');$('match').classList.remove('hide');$('end').style.opacity=0;
+ botT=0;reloading=false;if(ads)aim();VM()?.active(true);VM()?.lock(false);mhud();
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+
 function shake(p){world.animate([{translate:'0 0'},{translate:`${p}px ${-p}px`},{translate:`${-p*.6}px ${p*.4}px`},{translate:'0 0'}],{duration:160})}
 function fire(){
- audio();
- if(reloading)return;
- const now=performance.now();if(now-lastShot<130)return;lastShot=now;
- if(!S.mag){click();return}
- S.mag--;S.shots++;bang();VM()?.fire();shake(4);
- if(!S.mag)VM()?.lock(true);
+ audio();if(!M||!M.live||reloading)return;
+ const g=G(M.gun),now=performance.now();if(now-lastShot<g.delay)return;lastShot=now;
+ if(!M.mag){play('dry');return}
+ M.mag--;M.shots++;shotSound(g);VM()?.fire({brass:g.brass,flash:g.flash||'fire'});shake(4*(g.kick||1));
+ if(!M.mag)VM()?.lock(true);
  try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}
- if(camOn)probe().then(scored);else scored(targetAtCenter());
- hud();snap();
- if(!S.mag&&S.res)setTimeout(reload,350)}
-function scored(hit){
- if(!hit)return;S.hits++;dummyHit=performance.now();hm.classList.toggle('head',hit.head);
- hm.animate([{opacity:1,transform:'scale(1.35)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1)'}],{duration:320});
- setTimeout(()=>blip(hit.head?1900:1500,.07,.18),30);hud();snap()}
-// The model's own reloads: a quick swap with rounds left, the full one from empty with the slide release.
-// Sound cues are timed to when the magazine and slide actually move in each animation.
+ if(camOn)track();
+ scored(targetAtCenter(),g);mhud();
+ if(!M.mag&&M.res)setTimeout(reload,350)}
+function scored(hit,g){
+ if(!hit||!M.live)return;const dm=hit.head?g.head:g.body;M.hits++;if(hit.head)M.heads++;M.dealt+=Math.min(dm,Math.max(0,M.ehp));M.ehp-=dm;dummyHit=performance.now();
+ const hm=$('hm');hm.classList.toggle('head',hit.head);hm.animate([{opacity:1,transform:'scale(1.35)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1)'}],{duration:320});
+ const n=$('dmg');n.textContent=(hit.head?'Headshot ':'')+dm;n.style.color=hit.head?'#ff6b60':'#fff';n.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,-26px)'}],{duration:600});
+ setTimeout(()=>blip(hit.head?1900:1500,.07,.18),30);mhud();
+ if(M.ehp<=0)end(true)}
+// The model's own reloads, sped up or slowed down per gun; sounds land when the mag and slide move.
 function reload(){
- if(reloading||S.mag===MAG||!S.res)return;reloading=true;if(ads)aim();
- const empty=S.mag===0,D=VM()?.reload(empty)||(empty?1650:1317),k=D/(empty?1650:1317),at=(ms,f)=>setTimeout(f,ms*k);
- $('xh').classList.add('dim');
- at(300,click);
- at(450,()=>{clank(empty?800:900,.12,.55);setTimeout(()=>clank(1300,.07,.3),100)});
- at(1090,()=>{clank(600,.1,.9);blip(90,.08,.5,'sine');shake(3)});
- if(empty)at(1330,()=>{clank(1800,.09,1);clank(3200,.05,.5);blip(120,.1,.6,'sine');shake(6)});
- setTimeout(()=>{const n=Math.min(MAG-S.mag,S.res);S.mag+=n;S.res-=n;reloading=false;$('xh').classList.remove('dim');hud();snap()},D)}
+ if(!M||!M.live||reloading)return;const g=G(M.gun);if(M.mag===g.mag||!M.res)return;reloading=true;if(ads)aim();
+ const empty=M.mag===0,base=empty?1650:1317,D_=VM()?.reload(empty,g.rel)||base/g.rel,k=D_/base,at=(ms,f)=>setTimeout(f,ms*k);
+ $('xh').classList.add('dim');M.reloads++;
+ at(300,()=>play('magout',{vol:.8}));at(1090,()=>{play('magin');shake(2)});if(empty)at(1320,()=>{play('rack');shake(4)});
+ setTimeout(()=>{if(!M)return;const n=Math.min(g.mag-M.mag,M.res);M.mag+=n;M.res-=n;reloading=false;$('xh').classList.remove('dim');mhud()},D_)}
 function aim(){ads=!ads;$('aim').classList.toggle('on',ads);world.classList.toggle('ads',ads);VM()?.ads(ads)}
+
+function end(win){
+ M.live=false;const e=$('end');e.className=win?'win':'lose';$('endT').textContent=win?'TARGET DOWN':'ELIMINATED';
+ e.animate([{opacity:0},{opacity:1}],{duration:win?300:900,fill:'forwards'});
+ if(!win)blip(55,.9,.6,'sawtooth');
+ setTimeout(()=>finish(win),win?1600:2300)}
+function finish(win){
+ const g=G(M.gun),dur=Math.round((Date.now()-M.t0)/1000),acc=M.shots?M.hits/M.shots:0,before=levelOf(D.xp);
+ const xpl=[['Hits',M.hits*10],['Headshots',M.heads*15],[win?'Win':'Finished',win?250:40],['Accuracy bonus',acc>=.5?Math.round(acc*100):0]].filter(r=>r[1]);
+ const gained=xpl.reduce((a,r)=>a+r[1],0);D.xp+=gained;
+ const st=D.st;st.matches++;win?st.wins++:st.losses++;st.kills+=win;st.deaths+=1-win;st.shots+=M.shots;st.hits+=M.hits;st.heads+=M.heads;st.reloads+=M.reloads;st.dealt+=M.dealt;st.taken+=M.taken;st.time+=dur;st.streak=win?st.streak+1:0;st.best=Math.max(st.best,st.streak);
+ const m=D.gun[g.id]||(D.gun[g.id]={xp:0,shots:0,hits:0,heads:0,kills:0,matches:0});const r0=rank(m.xp).name;m.xp+=gained;m.shots+=M.shots;m.hits+=M.hits;m.heads+=M.heads;m.kills+=win;m.matches++;
+ D.hist.unshift({t:Date.now(),gun:g.id,win:+win,hits:M.hits,shots:M.shots,heads:M.heads,xp:gained,dealt:M.dealt,taken:M.taken,dur,reloads:M.reloads});D.hist=D.hist.slice(0,200);
+ save();
+ const after=levelOf(D.xp),r1=rank(m.xp),t=(v,l)=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`;
+ $('sumC').innerHTML=`<h2 class="${win?'win':'loss'}">${win?'Victory':'Defeat'}</h2><div class="sub">${esc(g.name)} · ${Math.floor(dur/60)}:${String(dur%60).padStart(2,'0')}</div>
+ <div class="grid">${t(M.dealt,'Damage dealt')}${t(M.taken,'Damage taken')}${t(M.hits+'/'+M.shots,'Hits / shots')}${t(Math.round(acc*100)+'%','Accuracy')}${t(M.heads,'Headshots')}${t(M.shots,'Bullets used')}${t(M.reloads,'Reloads')}${t(r1.name,'Mastery'+(r1.name!==r0?' · new':''))}</div>
+ <div class="xpl">${xpl.map(r=>`<div><span>${r[0]}</span><span>+${r[1]} XP</span></div>`).join('')}<div><span>Total</span><span>+${gained} XP</span></div></div>
+ <div class="mast"><span>Level ${after.L}${after.L>before.L?' · up from '+before.L:''}</span><span>${after.into} / ${after.next} XP</span></div><div class="meter"><i style="width:${after.into/after.next*100}%"></i></div>
+ <button class="play" id="cont">Back to HQ</button>`;
+ home();$('sum').classList.remove('hide');$('cont').onclick=()=>$('sum').classList.add('hide');
+}
+function home(){M=null;cancelAnimationFrame(raf);VM()?.active(false);if(ads)aim();$('match').classList.add('hide');$('home').classList.remove('hide');render()}
 
 const press=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
 press('fire',fire);press('aim',aim);press('rel',reload);
-addEventListener('keydown',e=>{if(e.code==='Space')fire();if(e.key==='r')reload();if(e.key==='a')aim()});
-$('credBtn').addEventListener('click',()=>$('cred').classList.toggle('on'));
-$('cred').addEventListener('click',e=>{if(e.target.tagName!=='A')$('cred').classList.remove('on')});
+$('quit').onclick=()=>{if(M&&M.live&&M.shots){end(false)}else home()};
+addEventListener('keydown',e=>{if(!M)return;if(e.code==='Space')fire();if(e.key==='r')reload();if(e.key==='a')aim()});
 
-// ---------- camera ----------
-function load(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 $('camBtn').addEventListener('click',async()=>{
  audio();
  try{
-  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false});
   vid.srcObject=st;await vid.play();vid.style.display='block';cv.style.display='none';camOn=true;$('camBtn').style.display='none';
-  note('Loading target finder…');
-  await load('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js');
-  await load('https://cdn.jsdelivr.net/npm/@tensorflow-models/body-pix@2.2.0/dist/body-pix.min.js');
-  net=await bodyPix.load({architecture:'MobileNetV1',outputStride:16,multiplier:.5,quantBytes:2});note('Target finder on');
- }catch(e){note(camOn?'Target finder offline — shots still fire':'Camera is blocked here. It opens once the game is hosted.')}
+  await startPose();
+ }catch(e){note(camOn?'Body tracker offline: shots still fire':'Camera is blocked here. It opens on your phone.')}
 });
-
-function snap(){window.claude?.hot?.snapshot(()=>S)}
-const start=d=>{if(d&&typeof d.mag==='number')S=d;hud();snap();if(!S.mag)VM()?.lock(true)};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
 
@@ -228,31 +434,24 @@ const key=new THREE.DirectionalLight(0xfff2e0,2.4);key.position.set(.6,1.3,-.2);
 scene.add(new THREE.HemisphereLight(0xe4ecff,0x3a3328,.6));
 const flashLight=new THREE.PointLight(0xffa850,0,1.5,2);scene.add(flashLight);
 
-// muzzle flash sprite drawn once
 const fc=document.createElement('canvas');fc.width=fc.height=128;{const g=fc.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);
- r.addColorStop(0,'rgba(255,255,240,1)');r.addColorStop(.25,'rgba(255,220,140,.95)');r.addColorStop(.55,'rgba(255,140,40,.45)');r.addColorStop(1,'rgba(255,90,0,0)');
- g.fillStyle=r;g.fillRect(0,0,128,128);g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,230,170,.9)';
+ r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.95)');r.addColorStop(.55,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle=r;g.fillRect(0,0,128,128);g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,255,255,.9)';
  for(let i=0;i<6;i++){g.save();g.translate(64,64);g.rotate(i*Math.PI/3);g.beginPath();g.moveTo(0,-4);g.lineTo(62,0);g.lineTo(0,4);g.fill();g.restore()}}
-const flashMat=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(fc),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true});
+const flashMat=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(fc),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,color:0xffc070});
 const flash=new THREE.Sprite(flashMat);flash.visible=false;scene.add(flash);
-
-// brass casings
 const brassGeo=new THREE.CylinderGeometry(.0045,.0045,.019,12),brassMat=new THREE.MeshStandardMaterial({color:0xc9a24a,metalness:.95,roughness:.28});
 const shells=[...Array(6)].map(()=>{const m=new THREE.Mesh(brassGeo,brassMat);m.visible=false;m.userData={v:new THREE.Vector3(),w:new THREE.Vector3(),life:0};scene.add(m);return m});
 let shellI=0;
 
-let mixer=null,A={},cur=null,head=null,body=null,rif=null,locked=false,fovT=55,flashT=0;
+let mixer=null,A={},cur=null,head=null,body=null,rif=null,locked=false,fovT=55,flashT=0,on=false;
 const v=new THREE.Vector3(),p=new THREE.Vector3(),right=new THREE.Vector3(),PITCH=Math.tan(5*Math.PI/180);
 const MUZZLE=new THREE.Vector3(-.0013,.1813,.144),PORT=new THREE.Vector3(0,.157,.03);
-
+const FLASH={fire:[0xffc070,0xffa850],plasma:[0x6ff7ff,0x3fd8ff]};
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
+function play(a,fade){if(cur&&cur!==a)cur.fadeOut(fade);A.idle.fadeOut(fade);a.reset().setEffectiveWeight(1).fadeIn(fade).play();cur=a}
 
-function play(a,fade){
- if(cur&&cur!==a)cur.fadeOut(fade);A.idle.fadeOut(fade);
- a.reset().setEffectiveWeight(1).fadeIn(fade).play();cur=a}
-
-// Claude preview serves the model as an asset; a hosted copy keeps pistol.glb beside the page.
 const SRC=location.hostname.endsWith('github.io')?['pistol.glb']:['/_blob/f79aafb381c86c25de8563e510bec40f','pistol.glb'];
 function loadGun(i){new GLTFLoader().load(SRC[i],g=>{
  const root=g.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material.envMapIntensity=1.1}});scene.add(root);
@@ -263,20 +462,23 @@ function loadGun(i){new GLTFLoader().load(SRC[i],g=>{
  A.idle.play();
  mixer.addEventListener('finished',e=>{if(e.action===cur){cur.fadeOut(.18);A.idle.reset().fadeIn(.18).play();cur=null}});
  head=root.getObjectByName('Head_Cam_014');body=root.getObjectByName('PBody_058');rif=root.getObjectByName('Rif_059');
- note('Demo range · sample stats');
- window.VM={
-  fire(){if(!mixer)return;play(A.fire,.02);flashT=.05;flash.material.rotation=Math.random()*6.3;flash.scale.setScalar(.09+Math.random()*.05);
-   const s=shells[shellI++%shells.length];body.localToWorld(s.position.copy(PORT));right.setFromMatrixColumn(cam.matrixWorld,0);
-   s.userData.v.copy(right).multiplyScalar(1.1+Math.random()*.4).add(v.set(0,1.3+Math.random()*.4,-.15));s.userData.w.set(Math.random()*30,Math.random()*30,Math.random()*30);s.userData.life=.9;s.visible=true},
-  reload(empty){locked=false;const a=empty?A.full:A.easy;play(a,.08);return a.getClip().duration*1000},
-  lock(on){locked=on},
-  ads(on){fovT=on?40:55}
- };
+ note('Practice range: the bot shoots back');
 },e=>{if(e.total)note(`Loading gun ${Math.round(e.loaded/e.total*100)}%`)},()=>i+1<SRC.length?loadGun(i+1):note("The 3D gun didn't load"))}
 loadGun(0);
 
+window.VM={
+ fire(o={}){if(!mixer)return;play(A.fire,.02);
+  if(o.flash!=='none'){const c=FLASH[o.flash]||FLASH.fire;flash.material.color.setHex(c[0]);flashLight.color.setHex(c[1]);flashT=.05;flash.material.rotation=Math.random()*6.3;flash.scale.setScalar(.09+Math.random()*.05)}
+  if(o.brass){const s=shells[shellI++%shells.length];body.localToWorld(s.position.copy(PORT));right.setFromMatrixColumn(cam.matrixWorld,0);
+   s.userData.v.copy(right).multiplyScalar(1.1+Math.random()*.4).add(v.set(0,1.3+Math.random()*.4,-.15));s.userData.w.set(Math.random()*30,Math.random()*30,Math.random()*30);s.userData.life=.9;s.visible=true}},
+ reload(empty,speed=1){if(!mixer)return 0;locked=false;const a=empty?A.full:A.easy;a.timeScale=speed;play(a,.08);return a.getClip().duration*1000/speed},
+ lock(x){locked=x},
+ ads(x){fovT=x?40:55},
+ active(x){on=x;R.setAnimationLoop(x?frame:null);if(!x)R.clear()}
+};
+if(!document.getElementById('match').classList.contains('hide'))window.VM.active(true);
 const clock=new THREE.Clock();
-R.setAnimationLoop(()=>{
+function frame(){
  const dt=Math.min(clock.getDelta(),.05);
  if(mixer){
   mixer.update(dt);
@@ -290,7 +492,7 @@ R.setAnimationLoop(()=>{
   for(const s of shells)if(s.visible){const u=s.userData;u.life-=dt;u.v.y-=9.8*dt;s.position.addScaledVector(u.v,dt);s.rotation.x+=u.w.x*dt;s.rotation.y+=u.w.y*dt;s.rotation.z+=u.w.z*dt;if(u.life<=0)s.visible=false}
  }
  R.render(scene,cam);
-});
+}
 }
 </script>
 </body>
