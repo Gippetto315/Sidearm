@@ -97,7 +97,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
  <div id="xh"><i></i><i></i><i></i><i></i><b></b></div>
  <div id="hm"><i></i><i></i><i></i><i></i></div>
  <div id="dmg"></div>
- <div id="bars" class="glass"><div class="bar"><small><span>You</span><span id="hpT">100</span></small><div><i id="hpB"></i></div></div><div class="bar enemy"><small><span id="foeName">Range bot</span><span id="ehpT">100</span></small><div><i id="ehpB"></i></div></div></div>
+ <div id="bars" class="glass"><div class="bar"><small><span>You</span><span id="hpT">100</span></small><div><i id="hpB"></i></div></div><div class="bar enemy"><small><span id="foeName">Target</span><span id="ehpT">100</span></small><div><i id="ehpB"></i></div></div></div>
  <button id="quit" class="glass">✕ Leave</button>
  <div id="mstats" class="glass"></div>
  <div id="ammo" class="glass"><b id="mag">15</b><div><span>/ <span id="res">60</span></span><small id="gunTag">Beretta M9</small></div></div>
@@ -708,7 +708,7 @@ function radar(t){
 function loop(t){
  if(!camOn)drawRange(t);else track();
  $('xh').classList.toggle('on',!!targetAtCenter());
- if(M&&M.live){if(M.mode!=='duel')bot(t);const sec=Math.floor((Date.now()-M.t0)/1000),tx=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if($('timer').textContent!==tx)$('timer').textContent=tx}
+ if(M&&M.live){const sec=Math.floor((Date.now()-M.t0)/1000),tx=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if($('timer').textContent!==tx)$('timer').textContent=tx}
  radar(t);
  raf=requestAnimationFrame(loop)}
 
@@ -719,7 +719,7 @@ function bot(t){
  const g=G('m9');play(g.snd,{vol:.35,rate:.9,lp:1800});
  if(M.stun>Date.now())return;
  if(Math.random()<.34*(M.smoke>Date.now()?.4:1)){const d=8+Math.floor(Math.random()*9);M.hp=Math.max(0,M.hp-d);M.taken+=d;
-  $('hurt').animate([{opacity:.9},{opacity:0}],{duration:420});feed('Range bot hit you  −'+d,'bad');shake(7);blip(70,.18,.5,'sine');
+  $('hurt').animate([{opacity:.9},{opacity:0}],{duration:420});feed('Target hit you  −'+d,'bad');shake(7);blip(70,.18,.5,'sine');
   try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
   mhud();if(M.hp<=0)end(false)}
 }
@@ -736,7 +736,7 @@ function startMatch(mode='bot'){
  const g=G(D.equip),duelM=mode==='duel',HP=duelM?DUEL_HP:HPMAX;
  M={mode,max:HP,emax:duelM?DUEL_HP:100,medals:[],headRun:0,bestStreak:0,lastHitT:0,gun:g.id,live:!duelM,hp:HP,ehp:duelM?DUEL_HP:100,mag:g.mag,res:g.mag*4,shots:0,hits:0,heads:0,reloads:0,dealt:0,taken:0,t0:Date.now()};
  $('home').classList.add('hide');$('sum').classList.add('hide');$('match').classList.remove('hide');$('end').getAnimations().forEach(a=>a.cancel());$('end').className='';$('end').style.opacity=0;
- $('foeName').textContent=duelM?(duel?.foe?.name||'Opponent'):'Range bot';nadeBusy=0;$('fx').innerHTML='';VM()?.finish(D.finish[g.id]||'Standard');botT=0;reloading=false;M.streak=0;$('feed').innerHTML='';$('streak').classList.remove('on');$('timer').textContent='0:00';if(ads)aim();VM()?.active(true);VM()?.lock(false);mhud();
+ $('foeName').textContent=duelM?(duel?.foe?.name||'Opponent'):'Target';nadeBusy=0;$('fx').innerHTML='';VM()?.finish(D.finish[g.id]||'Standard');botT=0;reloading=false;M.streak=0;$('feed').innerHTML='';$('streak').classList.remove('on');$('timer').textContent='0:00';if(ads)aim();VM()?.active(true);VM()?.lock(false);mhud();
  nadeInit();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 
 function shake(p){world.animate([{translate:'0 0'},{translate:`${p}px ${-p}px`},{translate:`${-p*.6}px ${p*.4}px`},{translate:'0 0'}],{duration:160})}
@@ -760,7 +760,7 @@ function scored(hit,g){
  const n=$('dmg');n.textContent=(hit.head?'Headshot ':'')+dm;n.style.color=hit.head?'#ff6b60':'#fff';n.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,-26px)'}],{duration:600});
  setTimeout(()=>blip(hit.head?1900:1500,.07,.18),30);M.streak=(M.streak||0)+1;M.bestStreak=Math.max(M.bestStreak,M.streak);if(M.streak===5)medal('On Fire');if(M.streak===10)medal('Unstoppable');if(M.streak===20)medal('Godlike');streakShow();feed(hit.head?'HEADSHOT  '+dm:'Hit  '+dm,hit.head?'head':'good');mhud();
  if(M.mode==='duel'){M.ehp=Math.max(0,M.ehp);mhud();return}
- if(M.ehp<=0){feed('Range bot eliminated','gold');end(true)}}
+ if(M.ehp<=0){feed('Target down','gold');end(true)}}
 // The model's own reloads, sped up or slowed down per gun; sounds land when the mag and slide move.
 function reload(){
  if(!M||!M.live||reloading)return;const g=G(M.gun);if(M.mag===g.mag||!M.res)return;reloading=true;if(ads)aim();
@@ -872,7 +872,7 @@ function nadeHit(dmg,label){
  if(M.mode==='duel'){duelSend('hit',{dmg,head:false,nade:label});M.ehp=Math.max(0,M.ehp-dmg);M.dealt+=dmg;feed(label+' hit  '+dmg,'gold');mhud();return}
  M.dealt+=Math.min(dmg,Math.max(0,M.ehp));M.ehp-=dmg;dummyHit=performance.now();feed(label+' hit  '+dmg,'gold');
  $('hm').classList.remove('head');$('hm').animate([{opacity:1,transform:'scale(1.6)'},{opacity:0,transform:'scale(1)'}],{duration:450});mhud();
- if(M.ehp<=0){feed('Range bot eliminated','gold');if(label==='Frag')medal('Kaboom');end(true)}}
+ if(M.ehp<=0){feed('Target down','gold');if(label==='Frag')medal('Kaboom');end(true)}}
 function throwNade(){
  audio();if(!M||!M.live||nadeBusy)return;const k=M.nadeSel;if(!M.nades[k]){blip(200,.08,.15);return}
  M.nades[k]--;M.thrown++;nadeBusy=1;nadeUI();noiseFx('highpass',3500,.05,.5);feed(NADES.find(x=>x[0]===k)[1]+' out','info');
@@ -883,9 +883,9 @@ function land(k){
  if(k==='frag'){boomFx('#fff6d0','#ff8a1c',S*.9,900);boomFx('rgba(60,55,50,.9)','rgba(40,38,35,.6)',S*1.2,1800);noiseFx('lowpass',500,1.6,1.4);blip(55,.6,.8,'sine');shake(16);try{navigator.vibrate&&navigator.vibrate(160)}catch(e){}
   const d=near(.26);if(d!=null)nadeHit(Math.round(95*(1-d/.26*.65)),'Frag');else feed('Frag missed','info')}
  else if(k==='flash'){$('flashW').animate([{opacity:.55},{opacity:0}],{duration:500});noiseFx('bandpass',3000,.3,1.2);shake(6);
-  const d=near(.36);if(d!=null){if(M.mode==='duel'){duelSend('flash',{});feed('Flashed '+(duel?.foe?.name||'them'),'gold')}else{M.stun=Date.now()+4500;feed('Range bot blinded','gold')}medal('Blinded')}else feed('Flash missed','info')}
+  const d=near(.36);if(d!=null){if(M.mode==='duel'){duelSend('flash',{});feed('Flashed '+(duel?.foe?.name||'them'),'gold')}else{M.stun=Date.now()+4500;feed('Target blinded','gold')}medal('Blinded')}else feed('Flash missed','info')}
  else if(k==='smoke'){noiseFx('highpass',1400,2.4,.35);boomFx('rgba(205,208,212,.95)','rgba(170,175,180,.8)',S*1.1,8000);
-  if(M.mode==='duel'){duelSend('smoke',{});feed('Smoke on '+(duel?.foe?.name||'them'),'gold')}else{M.smoke=Date.now()+8000;feed('Range bot can’t see you','gold')}}
+  if(M.mode==='duel'){duelSend('smoke',{});feed('Smoke on '+(duel?.foe?.name||'them'),'gold')}else{M.smoke=Date.now()+8000;feed('Target smoked','gold')}}
  else if(k==='molo'){noiseFx('highpass',4200,.25,.9);let n=0;const tick=()=>{if(!M||!M.live||n++>=5)return;boomFx('#ffe27a','#ff5a1a',S*.55,1100);noiseFx('lowpass',1300,1,.45);if(near(.22)!=null)nadeHit(9,'Fire');setTimeout(tick,1000)};tick()}}
 function gotFlash(){$('flashW').animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:3800});ringT();shake(8);feed('FLASHED','bad')}
 function gotSmoke(){$('smokeV').animate([{opacity:0},{opacity:.92,offset:.08},{opacity:.92,offset:.75},{opacity:0}],{duration:7500});noiseFx('highpass',1400,2.4,.3);feed('You’re in smoke','bad')}
@@ -955,7 +955,7 @@ function loadGun(i){new GLTFLoader().load(SRC[i],g=>{
  A.idle.play();
  mixer.addEventListener('finished',e=>{if(e.action===cur){cur.fadeOut(.18);A.idle.reset().fadeIn(.18).play();cur=null}});
  head=root.getObjectByName('Head_Cam_014');body=root.getObjectByName('PBody_058');rif=root.getObjectByName('Rif_059');
- note('Practice range: the bot shoots back');
+ note('Practice range');
 },e=>{if(e.total)note(`Loading gun ${Math.round(e.loaded/e.total*100)}%`)},()=>i+1<SRC.length?loadGun(i+1):note("The 3D gun didn't load"))}
 loadGun(0);
 
