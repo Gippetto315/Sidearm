@@ -1,0 +1,19 @@
+name: Fetch firearm sound library
+on:
+  push:
+    paths: ["tools/fetch_firearms.sh", ".github/workflows/fetch-firearms.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/fetch_firearms.sh
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add assets/lib
+          git commit -m "Add handgun recordings from The Free Firearm Sound Library (CC0)" || echo "nothing new"
+          git push
