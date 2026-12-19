@@ -8,7 +8,7 @@ mkdir -p assets/lib
 find lib -type f | sed 's#^lib/##' | sort > assets/lib/index.txt
 for d in "1911" "1917" "Bersa" "CD" "Ruger Mark III" "Ruger Single Six" "Smith & Wesson 642" "Walther PPQ"; do
   for f in "lib/Prepared SFX Library/$d"/*.wav; do
-    n=$(echo "$d-$(basename "$f" .wav)" | sed 's#[^A-Za-z0-9._-]#_#g'); ffmpeg -v error -y -i "$f" -t 3 -ac 1 -b:a 128k "assets/lib/$n.mp3"
+    n=$(echo "$d-$(basename "$f")" | sed "s/[^A-Za-z0-9._-]/_/g"); cp "$f" "assets/lib/$n"
   done
 done
 cp "lib/Prepared SFX Library/Prepared Master Sheet.csv" assets/lib/master.csv || true
